@@ -21,7 +21,7 @@ export const site = {
   legal: {
     status: 'Entrepreneur individuel (EI), micro-entreprise',
     siret: '882 727 555 00014',
-    address: '', // À COMPLÉTER : adresse professionnelle ou de domiciliation
+    address: 'Île-de-France, France', // La loi demande une adresse complète (domicile ou domiciliation)
     vat: 'TVA non applicable, art. 293 B du CGI',
     hostName: 'Railway Corporation',
     hostAddress: '548 Market St Suite 68956, San Francisco, CA 94104, États-Unis. Téléphone : +1 (415) 707-7675',
