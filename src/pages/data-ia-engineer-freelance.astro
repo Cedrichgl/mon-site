@@ -1,0 +1,131 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Stack from '@/components/Stack.astro';
+import Steps from '@/components/Steps.astro';
+import Faq from '@/components/Faq.astro';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+import { stack } from '@/data/stack';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+const path = routes.dataIa;
+const faq = [
+  { q: 'Quand faire appel à un Data IA Engineer plutôt qu’à deux spécialistes ?', a: 'Lorsque le projet touche à la fois aux données et à l’IA, sans justifier une équipe complète. Un seul interlocuteur évite les allers-retours entre la personne qui prépare les données et celle qui les utilise. Pour un programme de grande ampleur, plusieurs profils restent nécessaires, et je vous le dirai.' },
+  { q: 'Intervenez-vous sur place ou à distance ?', a: 'Je suis basé à Paris. Je travaille à distance, avec des échanges sur place à Paris lorsque le projet le demande, par exemple pour un atelier de cadrage. J’accompagne aussi des entreprises ailleurs en France, en Belgique, au Luxembourg et en Suisse.' },
+  { q: 'Combien coûte une mission ?', a: 'Le budget dépend du périmètre, de l’état des données et du nombre d’outils à connecter. Après un premier échange, je vous remets une proposition écrite qui précise les livrables, les hypothèses et ce qui n’est pas inclus. Commencer par un prototype limité permet souvent de décider sur des faits.' },
+  { q: 'Mes données sont en désordre. Faut-il attendre avant de lancer un projet ?', a: 'Non, c’est même souvent la première partie du travail. Un état des lieux indique quelles données sont utilisables tout de suite et lesquelles demandent un nettoyage.' },
+  { q: 'Qui est propriétaire du code ?', a: 'Les conditions de cession sont fixées dans le contrat avant le début de la mission. Le code est versionné et documenté pour qu’une autre équipe puisse le reprendre.' },
+  { q: 'Pouvez-vous intervenir sur une application existante ?', a: 'Oui. Je commence par lire le code et l’infrastructure en place avant de proposer quoi que ce soit. Reprendre l’existant est généralement préférable à une réécriture.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Data et IA Engineering', seo[path].description, path), faqSchema(faq)]}>
+  <PageHero title="Data IA Engineer freelance" crumb={seo[path].crumb}
+    toc={[
+      { label: 'Mon rôle', href: '#role' }, { label: 'Domaines d’intervention', href: '#domaines' }, { label: 'Prestations', href: '#prestations' },
+      { label: 'Problèmes résolus', href: '#problemes' }, { label: 'Technologies', href: '#technologies' }, { label: 'Méthode', href: '#methode' },
+      { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Un projet d’IA échoue rarement à cause du modèle. Il échoue parce que les données ne suivent pas, ou parce que rien ne relie le prototype aux outils du quotidien.</p>
+    <p>En tant que Data IA Engineer freelance, je prends en charge ces trois maillons : les données, l’intelligence artificielle et l’application qui les rend utiles.</p>
+  </PageHero>
+
+  <section class="section" id="role">
+    <div class="wrap split">
+      <div class="section__head"><h2>Un seul interlocuteur, de la donnée à l’outil</h2></div>
+      <div class="prose">
+        <p>Prenons une demande courante : « Nous aimerions que nos commerciaux retrouvent instantanément l’historique d’un client. » Derrière cette phrase, il faut réunir des informations venues du CRM, de la messagerie et de fichiers partagés, les tenir à jour, puis les rendre interrogeables dans une interface protégée.</p>
+        <p>Répartie entre plusieurs prestataires, cette demande devient trois projets. J’interviens sur l’ensemble, ce qui raccourcit les échanges et évite les zones grises où chacun attend l’autre.</p>
+        <p>Je m’adresse aux PME, aux cabinets et aux startups, soit pour construire un outil complet, soit pour renforcer une équipe technique sur une partie précise.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="domaines">
+    <div class="wrap">
+      <div class="section__head"><h2>Trois domaines d’intervention</h2></div>
+      <div class="points points--3">
+        <div>
+          <h3>Data Engineering</h3>
+          <p>Collecter les données là où elles se trouvent, les contrôler, les modéliser et les mettre à disposition dans un entrepôt unique. C’est le socle des analyses comme des applications IA.</p>
+          <p class="more"><a href={routes.dataEngineer}>Mes prestations de Data Engineer à Paris</a></p>
+        </div>
+        <div>
+          <h3>Intelligence artificielle</h3>
+          <p>Mettre les modèles de langage au service d’une tâche précise : répondre à partir d’une documentation, trier des contenus, extraire des informations, préparer un texte.</p>
+          <p class="more"><a href={routes.freelanceIa}>Mon activité de freelance IA</a></p>
+        </div>
+        <div>
+          <h3>Backend Engineering</h3>
+          <p>Développer les API, la gestion des comptes, les tâches planifiées et les connexions entre logiciels. Sans cette couche, un modèle reste une démonstration.</p>
+          <p class="more"><a href={routes.backend}>Le développement backend en Python</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="prestations">
+    <div class="wrap">
+      <div class="section__head"><h2>Les prestations</h2><p>Chacune peut faire l’objet d’une mission autonome ou d’une étape dans un projet plus large.</p></div>
+      <ul class="rows rows--2">
+        <li><h3>Conception et développement de Data Pipelines</h3><p>Des traitements planifiés et surveillés qui remplacent les exports manuels. Vous savez d’où vient chaque chiffre et quand il a été mis à jour.</p></li>
+        <li><h3>Applications IA sur mesure</h3><p>Un outil bâti autour de votre processus : analyse de dossiers, qualification de demandes, aide à la rédaction, extraction de données dans des documents.</p></li>
+        <li><h3>Agents IA</h3><p>Des programmes qui enchaînent plusieurs étapes et utilisent vos outils, avec des limites définies. Voir <a href={routes.agents}>comment se construit un agent IA</a>.</p></li>
+        <li><h3>Assistants documentaires RAG</h3><p>Des réponses fondées sur vos documents, accompagnées de leurs sources. Voir <a href={routes.rag}>le fonctionnement d’un assistant RAG</a>.</p></li>
+        <li><h3>Automatisation de processus métier</h3><p>Relances, rapports, synchronisations, classement : ce qui suit une règle peut être automatisé, avec ou sans IA.</p></li>
+        <li><h3>API et applications backend</h3><p>Des services documentés qui relient vos logiciels entre eux et portent vos règles de gestion.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="problemes">
+    <div class="wrap">
+      <div class="section__head"><h2>Les problèmes que je peux résoudre</h2></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Problèmes et réponses">
+        <table class="table">
+          <thead><tr><th scope="col">Ce que vous constatez</th><th scope="col">D’où cela vient souvent</th><th scope="col">Ce que je mets en place</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deux services annoncent deux chiffres différents</th><td>Chacun part de son propre export, à des dates différentes</td><td>Un entrepôt commun et des définitions partagées, calculées une seule fois</td></tr>
+            <tr><th scope="row">Des heures passées à recopier</th><td>Les logiciels ne communiquent pas entre eux</td><td>Une connexion par API et des traitements planifiés</td></tr>
+            <tr><th scope="row">Personne ne retrouve la bonne procédure</th><td>La documentation est volumineuse et la recherche par mots-clés insuffisante</td><td>Un assistant qui répond avec la page de référence</td></tr>
+            <tr><th scope="row">Des demandes répétitives saturent l’équipe</th><td>Chaque demande est lue, triée et transmise à la main</td><td>Un agent qui prépare le tri et la réponse, validés par une personne</td></tr>
+            <tr><th scope="row">Aucun logiciel ne correspond</th><td>Le processus est propre à l’entreprise</td><td>Une application métier développée par étapes, à partir du besoin principal</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="technologies">
+    <div class="wrap">
+      <div class="section__head"><h2>Les technologies et leur rôle</h2><p>Python relie l’ensemble. PostgreSQL sert souvent à la fois de base applicative et d’index pour l’IA, ce qui réduit le nombre de services à maintenir.</p></div>
+      <Stack groups={[stack.data, stack.ai, stack.backend, stack.infra]} />
+    </div>
+  </section>
+
+  <section class="section on-mist" id="methode">
+    <div class="wrap split">
+      <div class="section__head"><h2>Comment se déroule une mission</h2><p>Vous voyez le résultat avancer et vous pouvez réorienter les priorités entre deux étapes.</p></div>
+      <Steps steps={[
+        { title: 'Comprendre le besoin', text: 'Un échange pour décrire la situation actuelle, les personnes concernées et le résultat attendu. Je pose aussi la question qui évite bien des dépenses : faut-il vraiment développer quelque chose ?' },
+        { title: 'Concevoir', text: 'Je vérifie les données disponibles, je propose une architecture et j’en explique les conséquences : coût de fonctionnement, confidentialité, évolutions possibles.' },
+        { title: 'Développer par étapes', text: 'Une première version couvre le cas principal et vous est présentée rapidement. Les suivantes tiennent compte de vos retours.' },
+        { title: 'Tester', text: 'Tests automatisés sur le code, contrôles sur les données, et questions de référence pour mesurer la qualité des réponses d’une IA.' },
+        { title: 'Déployer', text: 'Mise en ligne sur votre infrastructure ou sur un hébergement choisi ensemble, avec la documentation et la prise en main.' },
+        { title: 'Maintenir', text: 'Corrections, supervision et évolutions, selon le périmètre convenu au départ. Ce suivi est facultatif et toujours défini par écrit.' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="wrap">
+      <div class="section__head"><h2>Trois projets, trois compétences</h2><p>Une application IA, un socle backend et une chaîne de transformation de données.</p></div>
+      <ProjectGrid ids={['assistant-documentaire-rag', 'saas-ready-backend', 'analytics-sp500-dbt-snowflake']} feature />
+      <p class="section__more"><a href={routes.projects}>Parcourir l’ensemble des projets</a></p>
+    </div>
+  </section>
+
+  <div class="on-mist"><Faq items={faq} /></div>
+</Base>
+<style>.more { margin-top: 0.9rem; font-weight: 600; } .points .more { color: var(--blue); }</style>

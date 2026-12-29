@@ -1,0 +1,40 @@
+---
+const columns = [
+  { title: 'Sources', items: ['CRM et ERP', 'Bases applicatives', 'Fichiers et tableurs', 'API externes'] },
+  { title: 'Ingestion', tool: 'Airbyte, Python', items: ['Connexion aux sources', 'Synchronisation planifiée', 'Reprise après échec'] },
+  { title: 'Entrepôt et transformation', tool: 'Snowflake, dbt, PySpark', items: ['Données brutes conservées', 'Nettoyage et normalisation', 'Tables métier testées'], main: true },
+  { title: 'Exploitation', items: ['Tableaux de bord', 'Applications métier', 'Assistants et modèles IA', 'Exports automatisés'] },
+];
+---
+<figure>
+  <ol class="pipe">
+    {columns.map((c) => (
+      <li class:list={{ main: c.main }}>
+        <h3>{c.title}</h3>
+        {c.tool && <p>{c.tool}</p>}
+        <ul class="cells">{c.items.map((i) => <li>{i}</li>)}</ul>
+      </li>
+    ))}
+  </ol>
+  <p class="base"><strong>À chaque étape :</strong> tests de qualité, journalisation, alertes et documentation, sur une infrastructure cloud comme GCP.</p>
+  <figcaption>Architecture type d’un Data Pipeline. Les outils sont adaptés au volume, au budget et à l’existant.</figcaption>
+</figure>
+<style>
+  .pipe { display: grid; gap: 1.75rem; }
+  .pipe > li { position: relative; padding: 1.35rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+  .pipe > li.main { background: var(--blue); border-color: var(--blue); }
+  .main h3, .main p { color: var(--white); }
+  h3 { font-size: 1.1875rem; }
+  .pipe p { font-weight: 600; color: var(--rose-ink); font-size: 1rem; margin-top: 0.2rem; }
+  .main p { color: #ecc9cd !important; }
+  .cells { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  .cells li { padding: 0.5rem 0.75rem; background: var(--mist); border-radius: 4px; line-height: 1.35; font-size: 1rem; }
+  .main .cells li { background: #35506f; color: var(--white); }
+  .pipe > li:not(:last-child)::after { content: ''; position: absolute; left: 50%; bottom: -1.8rem; width: 4px; height: 1.8rem; background: var(--rose); }
+  .base { margin-top: 1.5rem; padding: 1rem 1.35rem; border-radius: 8px; background: var(--rose-pale); }
+  figcaption { margin-top: 1rem; font-size: 0.9375rem; color: var(--slate-ink); }
+  @media (min-width: 60rem) {
+    .pipe { grid-template-columns: 4fr 4fr 5fr 4fr; align-items: stretch; }
+    .pipe > li:not(:last-child)::after { left: auto; right: -1.8rem; bottom: auto; top: 50%; width: 1.8rem; height: 4px; }
+  }
+</style>

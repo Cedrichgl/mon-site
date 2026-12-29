@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import { site, routes } from '@/config/site';
+const { contactHref } = Astro.props as { contactHref: string };
+const projects = (await getCollection('projets')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const hasArticles = (await getCollection('ressources', ({ data }) => !data.draft)).length > 0;
+const hasConsent = Boolean(import.meta.env.PUBLIC_GA4_ID);
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="cols">
+      <div class="intro">
+        <p class="name">{site.name}</p>
+        <p>Data & IA Engineer freelance à Paris. Je construis les pipelines, les assistants et les API dont vos équipes ont besoin.</p>
+        <p><a href={contactHref} data-track="cta" data-track-label="Pied de page">Présenter votre besoin</a></p>
+      </div>
+      <nav aria-label="Expertises">
+        <h2>Expertises</h2>
+        <ul class="links">
+          <li><a href={routes.dataIa}>Data IA Engineer freelance</a></li>
+          <li><a href={routes.dataEngineer}>Data Engineer à Paris</a></li>
+          <li><a href={routes.freelanceIa}>Freelance IA à Paris</a></li>
+          <li><a href={routes.agents}>Développement d’agents IA</a></li>
+          <li><a href={routes.rag}>Assistant IA RAG</a></li>
+          <li><a href={routes.backend}>Backend Python</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Projets">
+        <h2>Projets</h2>
+        <ul class="links">
+          {projects.map((p) => <li><a href={`/projets/${p.id}/`}>{p.data.name}</a></li>)}
+          <li><a href={routes.projects}>Tous les projets</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Informations">
+        <h2>Informations</h2>
+        <ul class="links">
+          <li><a href={routes.about}>À propos</a></li>
+          {hasArticles && <li><a href="/ressources/">Ressources</a></li>}
+          <li><a href={routes.contact}>Contact</a></li>
+          <li><a href={site.github} rel="me noopener">GitHub</a></li>
+          {site.linkedin && <li><a href={site.linkedin} rel="me noopener">LinkedIn</a></li>}
+        </ul>
+      </nav>
+    </div>
+    <div class="legal">
+      <p>© {new Date().getFullYear()} {site.name}</p>
+      <a href={routes.legal}>Mentions légales</a>
+      <a href={routes.privacy}>Confidentialité</a>
+      {hasConsent && <button type="button" data-consent-open>Gérer les cookies</button>}
+    </div>
+  </div>
+</footer>
+<style>
+  .footer { background: var(--blue-deep); color: #c5cfdc; padding-block: 4rem 2rem; font-size: 1rem; }
+  .cols { display: grid; gap: 2.5rem; }
+  @media (min-width: 44rem) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) { .cols { grid-template-columns: 5fr 3fr 3fr 2fr; } }
+  .intro { max-width: 22rem; display: grid; gap: 0.9rem; align-content: start; }
+  .name { font-size: 1.375rem; font-weight: 700; color: var(--white); letter-spacing: -0.02em; }
+  h2 { font-size: 1.0625rem; letter-spacing: 0; color: var(--white); margin-bottom: 0.9rem; }
+  .links { display: grid; gap: 0.3rem; }
+  .links a { display: inline-block; padding-block: 0.2rem; text-decoration-color: transparent; }
+  .links a:hover { text-decoration-color: var(--rose); }
+  .legal { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid #3a4d66; font-size: 0.9375rem; }
+  .legal p { margin-right: auto; }
+  .legal button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+</style>

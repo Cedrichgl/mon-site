@@ -1,0 +1,14 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { routes, site } from '@/config/site';
+import { seo } from '@/config/seo';
+---
+<Base path={routes.contact} schema={[{ '@type': 'ContactPage', name: seo[routes.contact].title, url: new URL(routes.contact, Astro.site).href }]}
+  contact={{ title: 'Présentez votre besoin' }}>
+  <PageHero title="Parlons de votre projet Data ou IA" crumb="Contact" actions={false}>
+    <p>Une idée à vérifier, un prototype à industrialiser, un pipeline à remettre d’aplomb : quelques lignes suffisent pour commencer.</p>
+    <p>Je lis votre demande, je vous pose les questions nécessaires, puis je vous dis si je peux vous aider et comment.
+      {site.email && <>Vous pouvez aussi m’écrire à <a href={`mailto:${site.email}`}>{site.email}</a>.</>}</p>
+  </PageHero>
+</Base>

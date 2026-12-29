@@ -1,0 +1,22 @@
+---
+import type { StackGroup } from '@/data/stack';
+interface Props { groups: StackGroup[] }
+const { groups } = Astro.props;
+---
+<div class="stack" style={`--n:${groups.length}`}>
+  {groups.map((g) => (
+    <div>
+      <h3>{g.title}</h3>
+      <dl>{g.items.map((i) => <div><dt>{i.name}</dt><dd>{i.role}</dd></div>)}</dl>
+    </div>
+  ))}
+</div>
+<style>
+  .stack { display: grid; gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem); }
+  @media (min-width: 40rem) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 66rem) { .stack { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+  h3 { padding-bottom: 0.85rem; border-bottom: 3px solid var(--blue); }
+  dl > div { padding-block: 0.8rem; border-bottom: 1px solid var(--line); line-height: 1.4; }
+  dt { font-weight: 600; color: var(--blue); }
+  dd { color: var(--slate-ink); font-size: 1rem; }
+</style>

@@ -1,0 +1,122 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Flow from '@/components/Flow.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Steps from '@/components/Steps.astro';
+import Faq from '@/components/Faq.astro';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+const path = routes.agents;
+const faq = [
+  { q: 'Un agent IA peut-il agir sans validation humaine ?', a: 'Techniquement oui, mais ce n’est pas toujours souhaitable. Je réserve l’autonomie aux actions réversibles et sans conséquence importante. Un envoi à un client, un paiement ou une suppression passent par une validation.' },
+  { q: 'Quelle différence avec un outil d’automatisation classique ?', a: 'Un outil classique applique une règle fixe : si ceci, alors cela. Un agent sait traiter une information non structurée, comme un email ou un article, et choisir l’étape suivante. Lorsque la règle est simple, l’automatisation classique reste plus fiable et moins chère.' },
+  { q: 'Avec quels outils un agent peut-il communiquer ?', a: 'Avec tout logiciel qui propose une API ou une base accessible : CRM, messagerie, agenda, ERP, stockage de documents. En l’absence d’API, des échanges de fichiers sont parfois possibles.' },
+  { q: 'Que se passe-t-il si le modèle est indisponible ?', a: 'L’agent doit le prévoir : nouvelle tentative, modèle de secours, ou mise en attente du travail. C’est le comportement de mon agent de veille, qui reprend au passage suivant les contenus non analysés.' },
+  { q: 'Comment maîtriser le coût d’un agent ?', a: 'En limitant le nombre d’étapes, en utilisant un modèle léger pour les tâches simples et en suivant la consommation de chaque exécution.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Développement d’agents IA', seo[path].description, path), faqSchema(faq)]}
+  contact={{ title: 'Quel processus voulez-vous automatiser ?', text: 'Racontez les étapes telles que vos équipes les suivent aujourd’hui, avec les outils utilisés. C’est le meilleur point de départ.', service: 'agent-ia' }}>
+  <PageHero title="Développement d’agents IA pour vos processus métier" crumb={seo[path].crumb} parents={[{ label: 'Freelance IA Paris', href: routes.freelanceIa }]} cta="Décrire un processus à automatiser"
+    toc={[
+      { label: 'Qu’est-ce qu’un agent IA ?', href: '#definition' }, { label: 'Agent ou chatbot', href: '#chatbot' }, { label: 'Cas d’usage', href: '#cas-usage' },
+      { label: 'Intégration et garde-fous', href: '#integration' }, { label: 'Exemples', href: '#realisations' }, { label: 'Étapes', href: '#etapes' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Un agent IA prend en charge les étapes répétitives d’un travail : collecter, lire, trier, préparer. Vos équipes interviennent au moment qui demande une décision.</p>
+  </PageHero>
+
+  <section class="section" id="definition">
+    <div class="wrap">
+      <div class="section__head"><h2>Qu’est-ce qu’un agent IA ?</h2>
+        <p>Un programme qui utilise un modèle de langage pour choisir et enchaîner des actions, dans un cadre que vous avez fixé.</p></div>
+      <Flow label="Fonctionnement d’un agent IA" steps={[
+        { title: 'Objectif', detail: 'Une consigne et des limites' },
+        { title: 'Contexte', detail: 'Données et documents utiles' },
+        { title: 'Action', detail: 'Appel d’un outil ou d’une API' },
+        { title: 'Contrôle', detail: 'Vérification du résultat' },
+        { title: 'Validation', detail: 'Une personne confirme' },
+      ]} />
+      <div class="prose after">
+        <p>Le modèle ne fait qu’une partie du travail. Autour de lui, du code classique gère les accès, les erreurs, les répétitions et l’historique. C’est cette partie qui transforme une démonstration convaincante en outil sur lequel on peut compter.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="chatbot">
+    <div class="wrap">
+      <div class="section__head"><h2>Agent IA ou chatbot : quelle différence ?</h2></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparaison entre chatbot et agent IA">
+        <table class="table">
+          <thead><tr><td></td><th scope="col">Chatbot classique</th><th scope="col">Agent IA</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Déclenchement</th><td>Une personne pose une question</td><td>Une demande, un horaire ou un événement</td></tr>
+            <tr><th scope="row">Travail effectué</th><td>Il répond</td><td>Il enchaîne plusieurs étapes jusqu’au résultat</td></tr>
+            <tr><th scope="row">Accès aux outils</th><td>Aucun ou très limité</td><td>API, bases de données, messagerie, selon les droits accordés</td></tr>
+            <tr><th scope="row">Risque principal</th><td>Une réponse inexacte</td><td>Une action inadaptée, d’où l’importance des limites</td></tr>
+            <tr><th scope="row">Quand le choisir</th><td>Questions récurrentes, orientation</td><td>Tâche répétitive en plusieurs étapes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section__more">Pour interroger une documentation, un <a href={routes.rag}>assistant RAG</a> suffit souvent. L’agent devient pertinent lorsqu’il faut agir ensuite.</p>
+    </div>
+  </section>
+
+  <section class="section" id="cas-usage">
+    <div class="wrap">
+      <div class="section__head"><h2>Ce qu’un agent peut faire en entreprise</h2></div>
+      <div class="points points--3">
+        <div><h3>Surveiller</h3><p>Consulter des sources chaque jour, écarter le hors-sujet et résumer ce qui mérite une lecture.</p></div>
+        <div><h3>Trier</h3><p>Lire les demandes entrantes, en déterminer l’objet et l’urgence, puis les transmettre au bon service.</p></div>
+        <div><h3>Préparer</h3><p>Rassembler les informations d’un client avant un rendez-vous et rédiger une note de synthèse.</p></div>
+        <div><h3>Relancer</h3><p>Repérer les dossiers en attente, rédiger le message adapté et le proposer à l’envoi.</p></div>
+        <div><h3>Contrôler</h3><p>Comparer des documents à une liste d’exigences et signaler les pièces manquantes.</p></div>
+        <div><h3>Mettre à jour</h3><p>Extraire des informations d’un email ou d’un PDF pour compléter une fiche dans un logiciel.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="integration">
+    <div class="wrap split">
+      <div class="section__head"><h2>Intégration à vos outils et garde-fous</h2></div>
+      <div class="prose">
+        <p>L’agent se connecte à vos logiciels par leurs API, avec un compte qui lui est propre. Il ne reçoit que les droits nécessaires : lire un agenda n’oblige pas à pouvoir le modifier.</p>
+        <h3>Les précautions que je mets en place</h3>
+        <ul>
+          <li>Un format de sortie imposé, vérifié avant toute utilisation.</li>
+          <li>Une validation humaine pour les actions qui engagent l’entreprise.</li>
+          <li>Un historique de chaque exécution, avec les données utilisées.</li>
+          <li>Une séparation entre les consignes de l’agent et les contenus qu’il lit, pour limiter les tentatives de détournement.</li>
+          <li>Un plafond d’étapes et un suivi de la consommation.</li>
+        </ul>
+        <h3>Les technologies utilisées</h3>
+        <p>Python et FastAPI pour l’application, LangChain et Pydantic pour les échanges avec le modèle, PostgreSQL pour l’état et l’historique, Docker pour le déploiement. Le modèle peut être accessible par API ou, selon le projet, <a href={`${routes.freelanceIa}#ia-privee`}>hébergé sur une infrastructure privée</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="wrap">
+      <div class="section__head"><h2>Deux exemples à examiner</h2><p>Le premier lit et trie sans intervention. Le second prépare le travail et laisse l’envoi à l’utilisateur.</p></div>
+      <ProjectGrid ids={['agent-veille-juridique', 'cadence-prospection']} features />
+    </div>
+  </section>
+
+  <section class="section on-mist" id="etapes">
+    <div class="wrap split">
+      <div class="section__head"><h2>Du processus à l’agent en service</h2></div>
+      <Steps steps={[
+        { title: 'Observer le processus', text: 'Nous décrivons chaque étape, les exceptions et les décisions. Les parties qui suivent une règle simple seront automatisées sans IA.' },
+        { title: 'Définir le cadre', text: 'Ce que l’agent peut lire, ce qu’il peut faire, ce qu’il doit soumettre à validation.' },
+        { title: 'Développer et confronter aux cas réels', text: 'L’agent est testé sur des exemples passés, dont le bon résultat est connu.' },
+        { title: 'Déployer en observation', text: 'Dans un premier temps, l’agent propose et vous comparez. L’autonomie augmente lorsque les résultats le justifient.' },
+        { title: 'Suivre dans la durée', text: 'Taux de validation, erreurs et coûts indiquent quand ajuster les consignes ou changer de modèle.' },
+      ]} />
+    </div>
+  </section>
+
+  <Faq items={faq} />
+</Base>
+<style>.after { margin-top: 3rem; }</style>

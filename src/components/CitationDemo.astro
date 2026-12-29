@@ -1,0 +1,40 @@
+---
+/** Exemple interactif : chaque source de la réponse surligne le passage correspondant dans le document. */
+---
+<figure class="demo" data-citation>
+  <div class="sheet" aria-label="Extrait d’un contrat fictif">
+    <p class="file">Contrat de prestation, page 8</p>
+    <p class="art">Article 12. Résiliation</p>
+    <p>Chaque partie peut mettre fin au contrat <span class="hit is-on" data-passage="1">moyennant un préavis de trois mois, notifié par lettre recommandée</span> avec accusé de réception.</p>
+    <p><span class="hit" data-passage="2">Ce délai est ramené à deux mois après la première année d’exécution.</span> La résiliation ne dispense pas les parties de remplir leurs obligations jusqu’à la prise d’effet.</p>
+  </div>
+  <div class="answer">
+    <p class="q">Quel est le délai de préavis ?</p>
+    <p>Trois mois, par lettre recommandée <button type="button" aria-pressed="true" data-source="1" aria-label="Voir la source 1">1</button>. Deux mois seulement après la première année <button type="button" aria-pressed="false" data-source="2" aria-label="Voir la source 2">2</button>.</p>
+  </div>
+  <figcaption>Exemple fictif. Cliquez sur 1 ou 2 pour voir le passage qui justifie la réponse.</figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-citation]').forEach((root) => {
+    root.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('[data-source]');
+      if (!button) return;
+      root.querySelectorAll<HTMLElement>('[data-source]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      root.querySelectorAll<HTMLElement>('[data-passage]').forEach((p) => p.classList.toggle('is-on', p.dataset.passage === button.dataset.source));
+    });
+  });
+</script>
+<style>
+  .demo { position: relative; }
+  .sheet { padding: clamp(1.4rem, 3vw, 2.25rem); padding-bottom: 6.5rem; background: var(--white); color: #2c3547; border-radius: 4px; font-family: var(--doc); font-size: 1.0625rem; line-height: 1.75; display: grid; gap: 0.9rem; }
+  .file { font-family: var(--font); font-size: 0.9375rem; color: var(--slate); padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+  .art { font-weight: 700; }
+  .hit { background: linear-gradient(#e8bfc4, #e8bfc4) no-repeat 0 0 / 0% 100%; transition: background-size 0.45s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-block: 0.12em; }
+  .hit.is-on { background-size: 100% 100%; animation: mark 0.8s 0.35s ease-out backwards; }
+  @keyframes mark { from { background-size: 0% 100%; } }
+  .answer { position: relative; z-index: 1; margin: -5rem 0 0 clamp(1rem, 5vw, 3rem); padding: 1.35rem 1.5rem; background: var(--blue-deep); border: 1px solid #4a607d; border-radius: 10px; color: #e3e9f1; }
+  .q { font-weight: 650; color: var(--white); margin-bottom: 0.4rem; }
+  .answer button { min-width: 1.75rem; height: 1.75rem; padding: 0; border: 2px solid var(--rose); border-radius: 5px; background: transparent; color: var(--white); font-weight: 700; font-size: 0.9375rem; line-height: 1; cursor: pointer; }
+  .answer button[aria-pressed='true'] { background: var(--rose); color: #14223a; }
+  figcaption { margin-top: 0.9rem; font-size: 0.9375rem; color: #b9c5d4; }
+</style>

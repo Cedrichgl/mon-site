@@ -1,0 +1,23 @@
+---
+/** Suite d'étapes reliées : architecture d'un projet ou déroulé d'un traitement. */
+interface Props { steps: { title: string; detail: string }[]; label: string }
+const { steps, label } = Astro.props;
+---
+<ol class="flow" aria-label={label} style={`--n:${steps.length}`}>
+  {steps.map((s) => <li><strong>{s.title}</strong><span>{s.detail}</span></li>)}
+</ol>
+<style>
+  .flow { display: grid; }
+  .flow li { position: relative; padding: 0 0 1.75rem 2.25rem; line-height: 1.4; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 1rem; height: 1rem; border-radius: 3px; background: var(--blue); z-index: 1; }
+  .flow li:last-child::before { background: var(--rose); }
+  .flow li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.5rem - 1.5px); top: 0.6rem; bottom: -0.4rem; width: 3px; background: #b4c0cf; }
+  .flow strong { display: block; color: var(--blue); font-size: 1.125rem; }
+  .flow span { color: var(--slate-ink); font-size: 1rem; }
+  @media (min-width: 60rem) {
+    .flow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .flow li { padding: 2.1rem 1.5rem 0 0; }
+    .flow li:not(:last-child)::after { left: 0.5rem; right: -0.5rem; top: calc(0.7rem - 1.5px); bottom: auto; width: auto; height: 3px; }
+  }
+</style>

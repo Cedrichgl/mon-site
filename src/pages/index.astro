@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import CitationDemo from '@/components/CitationDemo.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Stack from '@/components/Stack.astro';
+import { routes } from '@/config/site';
+import { services } from '@/data/services';
+import { stack } from '@/data/stack';
+import { personSchema, websiteSchema } from '@/lib/schema';
+import portrait from '@/assets/cedric-hiheglo.jpg';
+---
+<Base path={routes.home} schema={[websiteSchema(), personSchema()]}>
+  <section class="hero on-dark">
+    <div class="wrap hero__grid">
+      <div>
+        <h1>Data & IA Engineer freelance à Paris – Cédric HIHEGLO</h1>
+        <p class="lead">
+          Vos données sont éparpillées, vos documents difficiles à exploiter, vos équipes occupées à recopier et à chercher.
+          Je construis les pipelines, les assistants et les agents IA qui règlent ces problèmes, de l’idée à la mise en production.
+        </p>
+        <div class="actions">
+          <a class="btn" href="#contact" data-track="cta" data-track-label="Accueil, introduction">Discutons de votre projet</a>
+          <a class="btn btn--ghost" href="#expertises" data-track="cta" data-track-label="Découvrir mes expertises">Découvrir mes expertises</a>
+        </div>
+      </div>
+      <CitationDemo />
+    </div>
+  </section>
+
+  <section class="section" id="expertises">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Deux expertises qui se complètent</h2>
+        <p>Une application d’IA vaut ce que valent les données qui l’alimentent. Je travaille sur les deux.</p>
+      </div>
+      <div class="exp">
+        <article class="exp__card on-mist">
+          <h3>Data Engineering</h3>
+          <p>
+            Je conçois des Data Pipelines qui collectent, contrôlent et réunissent vos données. Vos équipes consultent les mêmes chiffres,
+            à jour, sans exports ni recopies.
+          </p>
+          <ul class="exp__list">
+            <li>Intégration de sources multiples</li>
+            <li>Transformation et modélisation testées</li>
+            <li>Entrepôt de données centralisé</li>
+          </ul>
+          <p><a href={routes.dataEngineer}>Data Engineer freelance à Paris : voir les prestations</a></p>
+        </article>
+        <article class="exp__card on-dark">
+          <h3>Intelligence artificielle</h3>
+          <p>
+            Je développe des applications qui lisent, trient, résument et répondent à partir de vos propres informations,
+            avec un contrôle humain là où il compte.
+          </p>
+          <ul class="exp__list">
+            <li>Assistants documentaires RAG</li>
+            <li>Agents IA et automatisation de processus</li>
+            <li>Applications métier sur mesure</li>
+          </ul>
+          <p><a href={routes.freelanceIa}>Freelance IA à Paris : voir les applications</a></p>
+        </article>
+      </div>
+      <p class="section__more">Votre projet mêle les deux ? Consultez <a href={routes.dataIa}>le déroulé d’une mission Data et IA</a>.</p>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="prestations">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Ce que je peux construire pour vous</h2>
+        <p>Cinq types de solutions, souvent combinées dans un même projet.</p>
+      </div>
+      <ul class="rows rows--3">
+        {services.map((s) => (
+          <li>
+            <h3>{s.name}</h3>
+            <p>{s.benefit}</p>
+            <p><a class="rows__link" href={s.href}>{s.link}</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Des applications que vous pouvez examiner</h2>
+        <p>Chaque projet est documenté : le problème de départ, l’architecture, ce qui fonctionne et ce que j’en ai appris.</p>
+      </div>
+      <ProjectGrid ids={['assistant-documentaire-rag', 'agent-veille-juridique', 'cadence-prospection']} feature />
+      <p class="section__more"><a class="btn btn--ghost" href={routes.projects}>Voir tous les projets</a></p>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="stack">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Les outils avec lesquels je travaille</h2>
+        <p>Des technologies éprouvées et largement documentées, pour que votre projet puisse être repris par une autre équipe.</p>
+      </div>
+      <Stack groups={[stack.backend, stack.data, stack.ai, stack.infra]} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head"><h2>Pourquoi travailler avec moi ?</h2></div>
+      <div class="points points--3">
+        <div>
+          <h3>Je pars de votre métier</h3>
+          <p>J’ai passé plusieurs années en marketing et en SEO avant de développer. Je sais lire un objectif commercial, une contrainte d’équipe ou un budget, et les traduire en choix techniques.</p>
+        </div>
+        <div>
+          <h3>Je dimensionne au juste besoin</h3>
+          <p>Un script planifié suffit parfois là où l’on imagine un agent IA. Je propose l’architecture la plus simple qui répond au problème, et j’explique ce qu’elle permettra d’ajouter.</p>
+        </div>
+        <div>
+          <h3>Je livre des applications qui tournent</h3>
+          <p>Interface, API, base de données, tests, déploiement : je prends en charge l’ensemble. Vous obtenez un outil utilisable et son code, pas une maquette.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist">
+    <div class="wrap about">
+      <Image src={portrait} alt="Portrait de Cédric HIHEGLO" width={400} height={400} quality={80} />
+      <div>
+        <h2>Du référencement naturel à l’ingénierie des données</h2>
+        <p>
+          Je m’appelle Cédric. J’ai commencé par le marketing digital et le SEO, un métier où l’on apprend à structurer l’information
+          et à comprendre ce que les gens cherchent vraiment. Un Master en Data Sciences plus tard, j’applique la même logique aux
+          données et aux documents des entreprises.
+        </p>
+        <p><a href={routes.about}>Lire mon parcours</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3.5rem, 7vw, 6.5rem); }
+  .hero__grid { display: grid; gap: 3.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  @media (min-width: 62rem) { .hero__grid { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); } }
+  .lead { margin-top: 1.6rem; font-size: 1.25rem; line-height: 1.55; max-width: 36rem; }
+
+  .exp { display: grid; gap: 1.5rem; }
+  @media (min-width: 52rem) { .exp { grid-template-columns: 1fr 1fr; } }
+  .exp__card { padding: clamp(1.75rem, 4vw, 3rem); border-radius: 10px; display: grid; gap: 1.1rem; align-content: start; }
+  .exp__card h3 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.125rem); }
+  .exp__card > p:last-child { font-weight: 600; margin-top: 0.5rem; }
+  .exp__list { display: grid; gap: 0.55rem; }
+  .exp__list li { padding-left: 1rem; border-left: 4px solid var(--rose); }
+
+  .about { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
+  .about :global(img) { width: min(100%, 20rem); border-radius: 10px; }
+  .about p { margin-top: 1.1rem; max-width: 40rem; font-size: 1.125rem; }
+  @media (min-width: 52rem) { .about { grid-template-columns: 20rem 1fr; } }
+</style>

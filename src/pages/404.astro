@@ -1,0 +1,16 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { routes } from '@/config/site';
+---
+<Base path="/404/">
+  <PageHero title="Cette page n’existe pas ou a changé d’adresse" crumb="Page introuvable" actions={false}>
+    <p>Voici les pages principales pour retrouver votre chemin :</p>
+    <ul>
+      <li><a href={routes.home}>Accueil</a></li>
+      <li><a href={routes.dataEngineer}>Data Engineering</a></li>
+      <li><a href={routes.freelanceIa}>Intelligence artificielle</a></li>
+      <li><a href={routes.projects}>Projets</a></li>
+    </ul>
+  </PageHero>
+</Base>

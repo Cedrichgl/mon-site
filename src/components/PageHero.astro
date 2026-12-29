@@ -1,0 +1,57 @@
+---
+import { routes } from '@/config/site';
+import type { Crumb } from '@/layouts/Base.astro';
+interface Props {
+  title: string;
+  crumb: string;
+  parents?: Crumb[];
+  /** Sommaire de la page : ancres vers les sections. */
+  toc?: { label: string; href: string }[];
+  cta?: string;
+  actions?: boolean;
+}
+const { title, crumb, parents = [], toc = [], cta = 'Discuter de votre projet', actions = true } = Astro.props;
+---
+<div class="hero on-mist">
+  <div class:list={['wrap', 'inner', { 'has-toc': toc.length > 0 }]}>
+    <nav class="crumbs" aria-label="Fil d’Ariane">
+      <ol class="crumbs__list">
+        {[{ label: 'Accueil', href: routes.home }, ...parents].map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+        <li aria-current="page">{crumb}</li>
+      </ol>
+    </nav>
+    <div class="main">
+      <h1>{title}</h1>
+      <div class="lead"><slot /></div>
+      {actions && (
+        <div class="actions">
+          <a class="btn" href="#contact" data-track="cta" data-track-label={`Introduction ${crumb}`}>{cta}</a>
+          <slot name="action" />
+        </div>
+      )}
+    </div>
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="Sommaire">
+        <h2>Sur cette page</h2>
+        <ul class="toc__list">{toc.map((t) => <li><a href={t.href}>{t.label}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+</div>
+<style>
+  .hero { padding-block: 1.75rem clamp(3rem, 7vw, 5.5rem); }
+  .crumbs__list { display: flex; flex-wrap: wrap; gap: 0.25rem 0; font-size: 0.9375rem; color: var(--slate-ink); }
+  .crumbs__list li:not(:last-child)::after { content: '/'; margin-inline: 0.6rem; color: #99a3b3; }
+  .crumbs__list a { text-decoration-color: transparent; }
+  .crumbs__list a:hover { text-decoration-color: var(--rose); }
+  .inner { display: grid; gap: clamp(2rem, 5vw, 3.75rem) clamp(2rem, 6vw, 6rem); }
+  .crumbs { grid-column: 1 / -1; }
+  .main { max-width: 48rem; }
+  .lead { margin-top: 1.5rem; display: grid; gap: 1rem; font-size: 1.25rem; line-height: 1.55; color: var(--slate-ink); }
+  .toc h2 { font-size: 1.0625rem; letter-spacing: 0; margin-bottom: 0.75rem; }
+  .toc__list { display: grid; gap: 0.1rem; }
+  .toc__list a { display: block; padding: 0.4rem 0 0.4rem 1rem; border-left: 4px solid var(--line); text-decoration: none; color: var(--slate-ink); line-height: 1.35; }
+  .toc__list a:hover { border-color: var(--rose); color: var(--blue); }
+  @media (min-width: 60rem) { .has-toc { grid-template-columns: minmax(0, 1fr) 17rem; } .toc { align-self: end; } }
+  @media (max-width: 59.99rem) { .toc { display: none; } }
+</style>

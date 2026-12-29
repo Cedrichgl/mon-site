@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { categories } from '@/content.config';
+interface Props { project: CollectionEntry<'projets'>; level?: 'h2' | 'h3'; feature?: boolean; features?: boolean; eager?: boolean }
+const { project, level: H = 'h3', feature = false, features = false, eager = false } = Astro.props;
+const { data, id } = project;
+const href = `/projets/${id}/`;
+---
+<article class:list={['card', { feature }]}>
+  <div class="shot">
+    <Image src={data.cover} alt={data.coverAlt} widths={[400, 640, 960, 1400]} sizes={feature ? '(min-width: 60rem) 690px, 92vw' : '(min-width: 60rem) 580px, 92vw'} loading={eager ? 'eager' : 'lazy'} quality={72} />
+  </div>
+  <div class="body">
+    <H><a href={href}>{data.name}</a></H>
+    <p class="cat">{data.categories.map((c) => categories[c]).join(', ')}</p>
+    <p class="problem"><strong>Le problème.</strong> {data.problem}</p>
+    <p>{data.summary}</p>
+    {features && <ul class="feats">{data.features.slice(0, 4).map((f) => <li>{f}</li>)}</ul>}
+    <ul class="tech" aria-label="Technologies utilisées">{data.tech.slice(0, feature ? 9 : 7).map((t) => <li>{t}</li>)}</ul>
+    <p class="links">
+      <a href={href}>Lire l’étude de cas<span class="sr-only"> {data.name}</span></a>
+      {data.demo && <a href={data.demo} rel="noopener" target="_blank" data-track="demo" data-track-label={data.name}>Essayer la démo<span class="sr-only"> (nouvel onglet)</span></a>}
+      {!data.demo && data.github && <a href={data.github} rel="noopener">Code sur GitHub<span class="sr-only"> de {data.name}</span></a>}
+    </p>
+  </div>
+</article>
+<style>
+  .card { display: grid; gap: 1.5rem; align-content: start; }
+  .shot { background: #dbe2eb; border-radius: 10px; padding: clamp(0.75rem, 2.5vw, 1.5rem) clamp(0.75rem, 2.5vw, 1.5rem) 0; overflow: hidden; }
+  .shot :global(img) { width: 100%; aspect-ratio: 16 / 9.4; object-fit: cover; object-position: top; border-radius: 6px 6px 0 0; }
+  .body { display: grid; gap: 0.85rem; align-content: start; color: var(--slate-ink); }
+  h2, h3 { font-size: 1.5rem; }
+  h2 a, h3 a { text-decoration-color: transparent; }
+  h2 a:hover, h3 a:hover { text-decoration-color: var(--rose); }
+  .cat { font-size: 1rem; color: var(--rose-ink); font-weight: 600; margin-top: -0.35rem; }
+  .problem strong { color: var(--blue); }
+  .feats { display: grid; gap: 0.35rem; }
+  .feats li { padding-left: 1rem; border-left: 4px solid var(--rose-pale); }
+  .tech { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tech li { padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-size: 0.9375rem; color: var(--blue); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-weight: 600; color: var(--blue); padding-top: 0.35rem; }
+  @media (min-width: 60rem) {
+    .feature { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+    .feature h2, .feature h3 { font-size: 2rem; }
+  }
+</style>

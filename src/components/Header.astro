@@ -1,0 +1,103 @@
+---
+import { mainNav, routes } from '@/config/site';
+const { path, contactHref } = Astro.props as { path: string; contactHref: string };
+const current = (href: string) => (path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined);
+const flat = mainNav.flatMap((item): { label: string; href: string }[] =>
+  item.children ? item.children : [{ label: item.label, href: item.href! }],
+);
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={routes.home} aria-label="Cédric HIHEGLO, accueil">Cédric <span>HIHEGLO</span></a>
+
+    <nav class="desktop" aria-label="Navigation principale">
+      <ul class="menu">
+        {mainNav.map((item) =>
+          item.children ? (
+            <li>
+              <details class="sub" data-submenu>
+                <summary>{item.label}</summary>
+                <ul class="panel">
+                  {item.children.map((child) => (
+                    <li>
+                      <a href={child.href} aria-current={current(child.href)}>
+                        <strong>{child.label}</strong>
+                        <span>{child.note}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li><a href={item.href} aria-current={current(item.href!)}>{item.label}</a></li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <a class="btn cta" href={contactHref} data-track="cta" data-track-label="En-tête">Discuter de votre projet</a>
+
+    <details class="mobile" data-submenu>
+      <summary><span class="burger" aria-hidden="true"></span><span class="sr-only">Menu</span></summary>
+      <nav aria-label="Navigation mobile">
+        <ul class="mobile__list">
+          {flat.map((item) => <li><a href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+          <li><a href={contactHref} data-track="cta" data-track-label="Menu mobile">Discuter de votre projet</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Les menus fonctionnent sans JavaScript ; ce script ajoute seulement la fermeture au clic extérieur et avec Échap.
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-submenu]');
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    menus.forEach((menu) => {
+      if (!menu.contains(target) || (target as HTMLElement).closest('a')) menu.open = false;
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus.forEach((menu) => {
+      if (menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--white); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 4.75rem; }
+  .brand { margin-right: auto; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--blue); text-decoration: none; white-space: nowrap; }
+  .brand span { background: linear-gradient(var(--rose), var(--rose)) 0 100% / 100% 3px no-repeat; padding-bottom: 0.1em; }
+  .menu { display: flex; align-items: center; gap: clamp(1rem, 1.9vw, 1.75rem); font-size: 1rem; }
+  .menu a, summary { color: var(--blue); font-weight: 500; text-decoration: none; cursor: pointer; }
+  .menu > li > a, .sub > summary { display: block; padding-block: 0.5rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .menu > li > a:hover, .sub > summary:hover, .menu > li > a[aria-current], .sub:has([aria-current]) > summary { border-color: var(--rose); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .sub { position: relative; }
+  .sub > summary::after { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
+  .panel { position: absolute; top: calc(100% + 1rem); left: -1rem; width: 18rem; padding: 0.5rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 18px 40px -18px rgb(25 42 65 / 0.35); }
+  .panel a { display: block; padding: 0.7rem 0.85rem; border-radius: 5px; line-height: 1.35; }
+  .panel a:hover, .panel a[aria-current] { background: var(--mist); }
+  .panel strong { display: block; }
+  .panel span { font-size: 0.9375rem; font-weight: 400; color: var(--slate-ink); }
+  .cta { padding: 0.55rem 1rem; min-height: 2.75rem; font-size: 1rem; }
+
+  .mobile { display: none; }
+  .mobile > summary { display: grid; place-items: center; width: 3rem; height: 3rem; margin-right: -0.6rem; }
+  .burger { width: 1.6rem; height: 0.85rem; border-block: 3px solid var(--blue); }
+  .mobile[open] .burger { height: 0; border-top: 0; }
+  .mobile nav { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 4.75rem); overflow-y: auto; background: var(--white); border-bottom: 1px solid var(--line); padding: 0.5rem var(--gutter) 1.5rem; box-shadow: 0 24px 40px -24px rgb(25 42 65 / 0.4); }
+  .mobile__list a { display: block; padding: 0.85rem 0; font-size: 1.1875rem; font-weight: 600; color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .mobile__list a[aria-current] { box-shadow: inset 4px 0 var(--rose); padding-left: 1rem; }
+
+  @media (max-width: 68rem) {
+    .desktop { display: none; }
+    .mobile { display: block; }
+  }
+  @media (max-width: 30rem) { .cta { display: none; } }
+</style>

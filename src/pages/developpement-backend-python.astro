@@ -1,0 +1,97 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Flow from '@/components/Flow.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Faq from '@/components/Faq.astro';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+const path = routes.backend;
+const faq = [
+  { q: 'Pourquoi FastAPI plutôt que Django ?', a: 'FastAPI convient bien aux API, aux échanges en continu et aux applications IA. Il produit une documentation interactive à partir du code. Django reste un très bon choix pour une application web avec administration intégrée. La décision dépend du projet et de l’équipe qui le maintiendra.' },
+  { q: 'Développez-vous aussi l’interface ?', a: 'Oui, lorsque le projet le demande. Mes applications disposent d’une interface React. Pour une identité graphique poussée, je peux travailler avec votre designer ou votre équipe front-end.' },
+  { q: 'Où l’application peut-elle être hébergée ?', a: 'Chez l’hébergeur de votre choix, puisqu’elle est livrée dans des conteneurs Docker : serveur privé, plateforme gérée ou cloud. J’ai déployé des projets sur un serveur privé avec Kubernetes léger.' },
+  { q: 'Pouvez-vous connecter deux logiciels que nous utilisons déjà ?', a: 'Oui, si chacun propose une API ou un export exploitable. C’est souvent le projet le plus court et celui dont le bénéfice se voit le plus vite.' },
+  { q: 'Comment garantissez-vous la qualité du code ?', a: 'Par des tests automatisés lancés à chaque modification, une structure de projet lisible, des migrations de base versionnées et une documentation. Le code de SaaS Ready est public si vous souhaitez en juger.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Développement backend Python', seo[path].description, path), faqSchema(faq)]}
+  contact={{ title: 'Parlons de votre application', text: 'Précisez ce que l’application doit faire, qui l’utilisera et les logiciels auxquels elle doit se connecter.', service: 'backend' }}>
+  <PageHero title="Développement backend Python et API sur mesure" crumb={seo[path].crumb} parents={[{ label: 'Data IA Engineer freelance', href: routes.dataIa }]}
+    toc={[
+      { label: 'Pourquoi un backend sur mesure', href: '#pourquoi' }, { label: 'Ce que je développe', href: '#prestations' }, { label: 'Architecture', href: '#architecture' }, { label: 'Tests et déploiement', href: '#deploiement' },
+      { label: 'Intégration de l’IA', href: '#ia' }, { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Le backend est la partie que vos utilisateurs ne voient pas et dont ils dépendent : règles de gestion, comptes, données, connexions entre logiciels. Je le développe en Python, avec FastAPI et PostgreSQL.</p>
+  </PageHero>
+
+  <section class="section" id="pourquoi">
+    <div class="wrap">
+      <div class="section__head"><h2>Quand un backend sur mesure devient utile</h2></div>
+      <div class="points points--3">
+        <div><h3>Vos logiciels s’ignorent</h3><p>Une API fait circuler l’information entre eux et met fin aux doubles saisies.</p></div>
+        <div><h3>Vos règles sont particulières</h3><p>Tarifs, validations, cas spéciaux : le code reprend votre fonctionnement au lieu de vous en imposer un autre.</p></div>
+        <div><h3>Votre produit doit grandir</h3><p>Une base structurée et testée permet d’ajouter une application mobile, un partenaire ou une fonction IA sans tout reprendre.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="prestations">
+    <div class="wrap">
+      <div class="section__head"><h2>Ce que je développe</h2></div>
+      <ul class="rows rows--2">
+        <li><h3>API REST</h3><p>Des routes claires, des données validées à l’entrée et une documentation interactive que vos partenaires peuvent utiliser directement.</p></li>
+        <li><h3>Architecture backend</h3><p>Séparation entre routes, logique métier et accès aux données. Chaque partie se comprend et se teste séparément.</p></li>
+        <li><h3>Bases de données PostgreSQL</h3><p>Un modèle de données adapté à votre activité, avec les contraintes et les index qui préservent sa cohérence et sa rapidité.</p></li>
+        <li><h3>SQLAlchemy et Alembic</h3><p>Chaque évolution de la base est enregistrée dans une migration. On sait ce qui a changé, quand, et comment revenir en arrière.</p></li>
+        <li><h3>Authentification et gestion des utilisateurs</h3><p>Inscription, vérification d’email, réinitialisation du mot de passe, rôles et droits d’accès.</p></li>
+        <li><h3>Tâches planifiées et intégrations</h3><p>Paiement en ligne, emails, synchronisations nocturnes, réception d’événements envoyés par d’autres services.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section__head"><h2>Le trajet d’une requête</h2><p>Chaque couche a une responsabilité. Une erreur se localise vite et une modification reste limitée.</p></div>
+      <Flow label="Trajet d’une requête dans l’API" steps={[
+        { title: 'Requête', detail: 'Navigateur, mobile ou logiciel tiers' },
+        { title: 'Contrôle d’accès', detail: 'Identité, rôle, limite de débit' },
+        { title: 'Validation', detail: 'Schémas Pydantic' },
+        { title: 'Règles métier', detail: 'Services Python testés' },
+        { title: 'Données', detail: 'SQLAlchemy et PostgreSQL' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="section on-mist">
+    <div class="wrap duo">
+      <article id="deploiement">
+        <h2>Tests, CI/CD et déploiement</h2>
+        <p>L’application est empaquetée avec Docker, ce qui la rend identique sur mon poste, en test et en production. À chaque modification, GitHub Actions lance les tests puis construit et déploie la nouvelle version.</p>
+        <p>Sentry signale les erreurs. Prometheus et Grafana suivent la charge et les temps de réponse. Vous êtes averti d’un incident avant vos utilisateurs, dans la mesure du possible.</p>
+      </article>
+      <article id="ia">
+        <h2>Un backend prêt pour l’IA</h2>
+        <p>Appeler un modèle depuis une application de production demande de gérer les délais, les pannes, les coûts et les réponses envoyées au fil de l’eau. J’intègre ces contraintes dès la conception.</p>
+        <p>C’est ce qui permet de relier <a href={routes.agents}>un agent IA à vos outils</a> ou d’ajouter <a href={routes.rag}>un assistant documentaire</a> à un logiciel existant.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="realisations">
+    <div class="wrap">
+      <div class="section__head"><h2>Réalisations backend</h2><p>Un socle réutilisable au code public et une application complète, avec ses tests.</p></div>
+      <ProjectGrid ids={['saas-ready-backend', 'cadence-prospection']} features />
+      <p class="section__more">Je travaille aussi, depuis septembre 2025, sur le backend de la plateforme de cooptation de Clevermind, en Python, FastAPI et PostgreSQL. J’en parle dans <a href={routes.about}>mon parcours</a>.</p>
+    </div>
+  </section>
+
+  <div class="on-mist"><Faq items={faq} /></div>
+</Base>
+<style>
+  .duo { display: grid; gap: 3rem clamp(2.5rem, 6vw, 6rem); }
+  @media (min-width: 52rem) { .duo { grid-template-columns: 1fr 1fr; } }
+  .duo p { margin-top: 1rem; }
+</style>

@@ -1,0 +1,11 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { routes } from '@/config/site';
+---
+<Base path="/merci/" contact={false}>
+  <PageHero title="Votre demande est envoyée" crumb="Merci" actions={false}>
+    <p>Merci. Je la lis personnellement et je vous réponds à l’adresse que vous avez indiquée.</p>
+    <p><a href={routes.projects}>En attendant, parcourir mes projets</a></p>
+  </PageHero>
+</Base>

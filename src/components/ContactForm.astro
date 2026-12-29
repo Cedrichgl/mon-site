@@ -1,0 +1,191 @@
+---
+import { routes } from '@/config/site';
+import { serviceOptions, budgetOptions, type ServiceValue } from '@/data/services';
+interface Props { title?: string; text?: string; service?: ServiceValue }
+const {
+  title = 'Parlons de votre projet',
+  text = 'Décrivez votre situation avec vos mots, même si le besoin n’est pas encore précis. Je vous réponds personnellement.',
+  service,
+} = Astro.props;
+---
+<section class="contact on-dark section" id="contact" aria-labelledby="contact-titre">
+  <div class="wrap grid">
+    <div class="aside">
+      <h2 id="contact-titre">{title}</h2>
+      <p class="text">{text}</p>
+      <h3>Pour une première réponse utile, indiquez :</h3>
+      <ul class="hints">
+        <li>ce qui vous prend du temps ou vous bloque aujourd’hui ;</li>
+        <li>les outils, données ou documents concernés ;</li>
+        <li>votre échéance, si vous en avez une.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <form action="/api/contact" method="post" data-contact>
+        <p class="req">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
+        <div class="field">
+          <label for="nom">Nom et prénom *</label>
+          <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="120" aria-describedby="nom-err" />
+          <p class="err" id="nom-err"></p>
+        </div>
+        <div class="field">
+          <label for="email">Adresse email *</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="email-err" />
+          <p class="err" id="email-err"></p>
+        </div>
+        <div class="field">
+          <label for="entreprise">Entreprise (facultatif)</label>
+          <input id="entreprise" name="entreprise" type="text" autocomplete="organization" maxlength="160" />
+        </div>
+        <div class="field">
+          <label for="budget">Budget estimatif (facultatif)</label>
+          <select id="budget" name="budget">
+            <option value="">À définir ensemble</option>
+            {budgetOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+        <div class="field wide">
+          <label for="prestation">Prestation recherchée *</label>
+          <select id="prestation" name="prestation" required aria-describedby="prestation-err">
+            <option value="" selected={!service}>Choisir une prestation</option>
+            {serviceOptions.map((o) => <option value={o.value} selected={o.value === service}>{o.label}</option>)}
+          </select>
+          <p class="err" id="prestation-err"></p>
+        </div>
+        <div class="field wide">
+          <label for="message">Votre projet *</label>
+          <textarea id="message" name="message" rows="6" required minlength="20" maxlength="5000" aria-describedby="message-err"></textarea>
+          <p class="err" id="message-err"></p>
+        </div>
+        <div class="trap" aria-hidden="true">
+          <label for="site_web">Ne pas remplir ce champ</label>
+          <input id="site_web" name="site_web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="duree" value="" />
+        <input type="hidden" name="page" value={Astro.url.pathname} />
+        <div class="field wide">
+          <label class="check">
+            <input id="consentement" name="consentement" type="checkbox" value="oui" required aria-describedby="consentement-err" />
+            <span>J’accepte que ces informations soient utilisées pour répondre à ma demande, comme décrit dans la <a href={routes.privacy}>politique de confidentialité</a>. *</span>
+          </label>
+          <p class="err" id="consentement-err"></p>
+        </div>
+        <div class="wide">
+          <button class="btn send" type="submit">Envoyer ma demande</button>
+          <p class="status" role="alert" data-status></p>
+        </div>
+      </form>
+      <div class="done" data-done tabindex="-1" hidden>
+        <h3>Votre demande est envoyée</h3>
+        <p>Merci. Je la lis personnellement et je vous réponds à l’adresse que vous avez indiquée.</p>
+        <p><a href={routes.projects}>En attendant, parcourir mes projets</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) {
+    const started = Date.now();
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const done = document.querySelector<HTMLElement>('[data-done]')!;
+    const names = ['nom', 'email', 'prestation', 'message', 'consentement'] as const;
+    const control = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const messages: Record<string, string> = {
+      nom: 'Indiquez votre nom et votre prénom.',
+      email: 'Indiquez une adresse email valide, par exemple nom@entreprise.fr.',
+      prestation: 'Choisissez une prestation, ou « Je ne sais pas encore ».',
+      message: 'Décrivez votre projet en 20 caractères au moins.',
+      consentement: 'Cochez cette case pour que je puisse traiter votre demande.',
+    };
+    form.noValidate = true;
+
+    const setError = (name: string, text: string) => {
+      const box = document.getElementById(`${name}-err`);
+      if (!box) return;
+      box.textContent = text;
+      control(name).setAttribute('aria-invalid', text ? 'true' : 'false');
+    };
+    const isValid = (name: string) => {
+      const field = control(name);
+      return field.checkValidity() && (field.type === 'checkbox' || field.value.trim() !== '') &&
+        (name !== 'message' || field.value.trim().length >= 20);
+    };
+    const validate = (name: string) => {
+      const ok = isValid(name);
+      setError(name, ok ? '' : messages[name]);
+      return ok;
+    };
+    names.forEach((name) => {
+      const field = control(name);
+      field.addEventListener('change', () => { if (field.getAttribute('aria-invalid') === 'true') validate(name); });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.textContent = '';
+      const invalid = names.filter((name) => !validate(name));
+      if (invalid.length) { control(invalid[0]).focus(); return; }
+
+      control('duree').value = String(Date.now() - started);
+      const data = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      button.textContent = 'Envoi en cours…';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok) {
+          form.hidden = true;
+          done.hidden = false;
+          done.focus();
+          document.dispatchEvent(new CustomEvent('contact:envoye', { detail: data.prestation }));
+          return;
+        }
+        for (const [name, text] of Object.entries(result.errors ?? {})) setError(name, String(text));
+        status.textContent = result.message ?? 'L’envoi a échoué. Votre texte est conservé : réessayez dans un instant.';
+      } catch {
+        status.textContent = 'Le serveur est injoignable. Vérifiez votre connexion puis réessayez, votre texte est conservé.';
+      }
+      button.disabled = false;
+      button.textContent = 'Envoyer ma demande';
+    });
+  }
+</script>
+
+<style>
+  .grid { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5.5rem); }
+  @media (min-width: 60rem) { .grid { grid-template-columns: 5fr 7fr; } }
+  .text { margin-top: 1.25rem; font-size: 1.1875rem; max-width: 30rem; }
+  .aside h3 { margin-top: 2.5rem; font-size: 1.0625rem; letter-spacing: 0; }
+  .hints { margin-top: 0.9rem; display: grid; gap: 0.6rem; max-width: 28rem; }
+  .hints li { padding-left: 1.1rem; border-left: 4px solid var(--rose); }
+  .card { background: var(--white); color: var(--text); border-radius: 10px; padding: clamp(1.35rem, 3.5vw, 2.5rem); }
+  form { display: grid; gap: 1.2rem 1.25rem; }
+  form[hidden], .done[hidden] { display: none; }
+  @media (min-width: 40rem) { form { grid-template-columns: 1fr 1fr; } .wide, .req { grid-column: 1 / -1; } }
+  .req { font-size: 0.9375rem; color: var(--slate-ink); }
+  .field { min-width: 0; }
+  .field > label:not(.check) { display: block; margin-bottom: 0.35rem; font-weight: 600; font-size: 1rem; color: var(--blue); }
+  input:not([type='checkbox']), select, textarea { width: 100%; padding: 0.7rem 0.85rem; min-height: 3.25rem; background: var(--white); border: 1px solid #8790a0; border-radius: 6px; }
+  textarea { resize: vertical; line-height: 1.5; }
+  [aria-invalid='true'] { border-color: #a32638 !important; box-shadow: 0 0 0 1px #a32638; }
+  .check { display: grid; grid-template-columns: 1.35rem 1fr; gap: 0.75rem; font-size: 0.9375rem; line-height: 1.5; cursor: pointer; }
+  .check input { width: 1.35rem; height: 1.35rem; margin: 0.1rem 0 0; accent-color: var(--blue); }
+  .err, .status { color: #a32638; font-weight: 500; font-size: 0.9375rem; }
+  .err:not(:empty) { margin-top: 0.35rem; }
+  .status:not(:empty) { margin-top: 0.9rem; }
+  .card .send { background: var(--blue); border-color: var(--blue); color: var(--white); width: 100%; }
+  .card .send:hover { background: var(--blue-deep); }
+  .send:disabled { opacity: 0.65; cursor: progress; }
+  .trap { position: absolute; left: -9999px; }
+  .done { display: grid; gap: 1rem; }
+  .done:focus { outline: none; }
+  .done h3 { color: var(--blue); font-size: 1.75rem; }
+</style>

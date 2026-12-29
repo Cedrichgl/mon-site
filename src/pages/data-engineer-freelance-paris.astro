@@ -1,0 +1,99 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import PipelineDiagram from '@/components/PipelineDiagram.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Faq from '@/components/Faq.astro';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+const path = routes.dataEngineer;
+const faq = [
+  { q: 'Quelle différence entre un Data Engineer et un Data Analyst ?', a: 'Le Data Engineer construit et maintient la chaîne qui rend les données disponibles et fiables. Le Data Analyst les interprète pour répondre à des questions métier. Si vos analystes passent leur temps à nettoyer des fichiers, c’est généralement le premier rôle qui manque.' },
+  { q: 'Faut-il forcément Snowflake pour centraliser ses données ?', a: 'Non. PostgreSQL convient à de nombreuses PME et coûte peu à exploiter. Un entrepôt comme Snowflake devient intéressant lorsque les volumes, le nombre d’utilisateurs ou la variété des traitements augmentent. Le choix se fait sur vos volumes réels.' },
+  { q: 'ETL ou ELT, que choisir ?', a: 'Avec l’ELT, les données brutes sont chargées dans l’entrepôt puis transformées sur place, par exemple avec dbt. On garde ainsi l’original et l’on peut recalculer. L’ETL, qui transforme avant de charger, reste utile lorsque certaines données ne doivent pas être stockées telles quelles, notamment des données personnelles.' },
+  { q: 'Quand PySpark est-il utile ?', a: 'Lorsque les données ne tiennent plus dans la mémoire d’une seule machine ou que les traitements deviennent trop longs. En dessous de ce seuil, SQL ou pandas sont plus simples et moins coûteux.' },
+  { q: 'Pouvez-vous reprendre un pipeline existant ?', a: 'Oui. Je commence par documenter ce qui tourne, repérer les points de fragilité et ajouter des tests avant de modifier le traitement.' },
+  { q: 'Comment se passe une mission à Paris ?', a: 'Je suis basé à Paris et je travaille à distance ou sur place selon les besoins du projet. La mission peut porter sur un pipeline précis ou s’intégrer à votre équipe data sur une durée définie.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Data Engineering', seo[path].description, path), faqSchema(faq)]}
+  contact={{ title: 'Parlons de vos données', text: 'Indiquez vos principales sources, ce que vous cherchez à obtenir et ce qui se fait encore à la main.', service: 'data-pipeline' }}>
+  <PageHero title="Data Engineer freelance à Paris" crumb={seo[path].crumb} cta="Parler de vos données"
+    toc={[
+      { label: 'Le rôle du Data Engineer', href: '#role' }, { label: 'Prestations', href: '#prestations' }, { label: 'Architecture d’un pipeline', href: '#architecture' },
+      { label: 'Technologies', href: '#technologies' }, { label: 'Bénéfices', href: '#benefices' }, { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Je construis des Data Pipelines qui amènent vos données au bon endroit, dans le bon format et à l’heure prévue. Airbyte, dbt, Snowflake, Python : une chaîne moderne, testée et documentée.</p>
+  </PageHero>
+
+  <section class="section" id="role">
+    <div class="wrap split">
+      <div class="section__head"><h2>À quoi sert l’ingénierie des données</h2></div>
+      <div class="prose">
+        <p>Une entreprise produit des données dans son CRM, sa facturation, son site, ses tableurs. Tant qu’elles restent séparées, une question simple comme « quels clients rapportent le plus ? » demande une demi-journée d’exports et de rapprochements, à recommencer le mois suivant.</p>
+        <p>Le Data Engineer construit la chaîne qui effectue ce travail en continu. Il ne se limite pas à déplacer des données : il décide comment les nommer, les contrôler, les historiser et signaler une anomalie avant qu’elle n’arrive dans un rapport.</p>
+        <p>Une bonne infrastructure se remarque à ce que l’on cesse de demander si le chiffre est juste.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="prestations">
+    <div class="wrap">
+      <div class="section__head"><h2>Mes prestations en Data Engineering</h2></div>
+      <ul class="rows rows--2">
+        <li><h3>Développement de Data Pipelines</h3><p>Des chaînes complètes, de la source à la table finale, que l’on peut relancer sans créer de doublon.</p></li>
+        <li><h3>Ingestion et intégration de données</h3><p>Connexion à vos logiciels, bases, fichiers et API, avec gestion des limites d’appel et des changements de format.</p></li>
+        <li><h3>Automatisation des flux</h3><p>Exécution planifiée, dépendances entre traitements et alerte en cas d’échec.</p></li>
+        <li><h3>Transformation et modélisation</h3><p>Des modèles SQL versionnés avec dbt, qui traduisent vos règles de gestion en tables lisibles par les équipes métier.</p></li>
+        <li><h3>Conception de Data Warehouses</h3><p>Organisation de l’entrepôt, droits d’accès et séparation entre données brutes, préparées et prêtes à l’usage.</p></li>
+        <li><h3>Centralisation et préparation</h3><p>Rapprochement de sources hétérogènes, dédoublonnage et mise en qualité, y compris pour alimenter <a href={routes.rag}>un assistant documentaire</a>.</p></li>
+        <li><h3>Workflows de traitement</h3><p>Tests, intégration continue et déploiement automatisé, pour modifier un traitement sans craindre d’en casser un autre.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section__head"><h2>Comment fonctionne un Data Pipeline</h2><p>Les données traversent quatre étapes. À chacune, on sait ce qui est entré, ce qui est sorti et ce qui a été rejeté.</p></div>
+      <PipelineDiagram />
+    </div>
+  </section>
+
+  <section class="section on-mist" id="technologies">
+    <div class="wrap split">
+      <div class="section__head"><h2>Ma stack Data et le rôle de chaque outil</h2><p>Un outil n’est retenu que s’il simplifie l’ensemble.</p></div>
+      <ul class="rows">
+        <li><h3>Airbyte pour l’ingestion</h3><p>Il synchronise les sources courantes grâce à des connecteurs prêts à l’emploi. Le développement se concentre alors sur vos sources spécifiques.</p></li>
+        <li><h3>dbt pour la transformation</h3><p>Chaque table est décrite par une requête SQL versionnée, avec ses tests et sa documentation. On peut suivre un indicateur jusqu’à sa source.</p></li>
+        <li><h3>Snowflake pour l’entrepôt</h3><p>Le stockage et le calcul y sont séparés, ce qui permet d’ajuster la puissance à l’usage et de surveiller la dépense.</p></li>
+        <li><h3>GCP pour l’infrastructure cloud</h3><p>Stockage des fichiers, exécution des traitements et gestion des accès dans un même environnement.</p></li>
+        <li><h3>PostgreSQL pour les volumes courants</h3><p>Une base solide et peu coûteuse, suffisante pour beaucoup de projets avant d’envisager un entrepôt dédié.</p></li>
+        <li><h3>Python et PySpark pour les traitements</h3><p>Python pour les connecteurs et la logique spécifique, PySpark lorsque les volumes imposent de répartir le calcul.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="benefices">
+    <div class="wrap">
+      <div class="section__head"><h2>Ce que votre entreprise y gagne</h2></div>
+      <div class="points">
+        <div><h3>Des chiffres auxquels on se fie</h3><p>Les contrôles s’exécutent à chaque passage. Une valeur manquante ou un doublon est signalé avant la réunion, pas pendant.</p></div>
+        <div><h3>Du temps rendu aux équipes</h3><p>Les exports, copies et rapprochements disparaissent. Les analystes analysent.</p></div>
+        <div><h3>Une définition unique par indicateur</h3><p>Le calcul du chiffre d’affaires ou d’un client actif est écrit une fois et partagé par tous les tableaux de bord.</p></div>
+        <div><h3>Une base prête pour l’IA</h3><p>Des données propres et à jour sont la condition d’<a href={routes.freelanceIa}>applications d’intelligence artificielle</a> utiles.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="realisations">
+    <div class="wrap">
+      <div class="section__head"><h2>Réalisations Data</h2><p>Deux projets personnels dont le code est public, pour juger sur pièces.</p></div>
+      <ProjectGrid ids={['analytics-sp500-dbt-snowflake', 'pipeline-crypto-coingecko']} />
+      <p class="section__more">Votre besoin dépasse les données ? Voyez <a href={routes.dataIa}>comment j’associe Data, IA et backend</a>.</p>
+    </div>
+  </section>
+
+  <Faq items={faq} />
+</Base>

@@ -1,0 +1,100 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Flow from '@/components/Flow.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import { routes } from '@/config/site';
+import type { ServiceValue } from '@/data/services';
+import { projectSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  return (await getCollection('projets')).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props as { project: CollectionEntry<'projets'> };
+const { data: p } = project;
+const { Content } = await render(project);
+const path = `/projets/${project.id}/`;
+const og = await getImage({ src: p.cover, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 80 });
+const parents = [{ label: 'Projets', href: routes.projects }];
+---
+<Base path={path} parents={parents} ogType="article" ogImage={og.src}
+  meta={{ title: p.seoTitle, description: p.seoDescription, crumb: p.name }}
+  schema={[projectSchema({ name: p.name, headline: p.headline, description: p.seoDescription, path, image: og.src, tech: p.tech, github: p.github })]}
+  contact={{ title: 'Discutons d’un projet similaire', text: 'Votre contexte est forcément différent. Décrivez-le, je vous dirai ce qui peut être repris de ce projet et ce qui doit être pensé autrement.', service: p.service.value as ServiceValue }}>
+  <PageHero title={p.headline} crumb={p.name} parents={parents} cta="Discuter d’un projet similaire"
+    toc={[{ label: 'Problématique', href: '#problématique-initiale' }, { label: 'Solution', href: '#solution-développée' }, { label: 'Fonctionnalités', href: '#fonctionnalites' }, { label: 'Architecture', href: '#architecture' }, { label: 'Captures et démonstration', href: '#captures' }, { label: 'Ce qui est validé', href: '#valide' }, { label: 'Enseignements', href: '#enseignements' }]}>
+    <p>{p.summary}</p>
+    {p.demo && <a slot="action" class="btn btn--ghost" href={p.demo} target="_blank" rel="noopener" data-track="demo" data-track-label={p.name}>Essayer la démo<span class="sr-only"> (nouvel onglet)</span></a>}
+    {!p.demo && p.github && <a slot="action" class="btn btn--ghost" href={p.github} rel="noopener">Voir le code sur GitHub</a>}
+  </PageHero>
+
+  <article>
+    <div class="cover on-mist"><div class="wrap">
+      <Image src={p.cover} alt={p.coverAlt} widths={[480, 800, 1200, 2000]} sizes="(min-width: 80rem) 1200px, 94vw" quality={78} loading="eager" fetchpriority="high" />
+    </div></div>
+
+    <div class="wrap section"><div class="prose centered">
+      <Content />
+      <h2 id="fonctionnalites">Fonctionnalités principales</h2>
+      <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
+    </div></div>
+
+    <section class="section on-mist" id="architecture"><div class="wrap">
+      <div class="section__head"><h2>Architecture technique</h2></div>
+      <Flow steps={p.flow} label={`Architecture de ${p.name}`} />
+      <div class="arch">
+        <p>{p.architecture}</p>
+        <div><h3>Technologies utilisées</h3><ul class="tech">{p.tech.map((t) => <li>{t}</li>)}</ul></div>
+      </div>
+    </div></section>
+
+    <section class="section" id="captures"><div class="wrap">
+      <div class="section__head">
+        <h2>{p.gallery.length ? 'Captures et démonstration' : 'Démonstration et code'}</h2>
+        {p.demo ? (
+          <p><a href={p.demo} target="_blank" rel="noopener" data-track="demo" data-track-label={p.name}>Ouvrir la démonstration</a>{p.video && <> ou <a href={p.video} target="_blank" rel="noopener" data-track="video" data-track-label={p.name}>regarder la vidéo de présentation</a></>}. {p.demoNote}</p>
+        ) : p.github ? (
+          <p>Ce projet n’a pas de démonstration en ligne. <a href={p.github} rel="noopener">Son code source est consultable sur GitHub</a>.</p>
+        ) : (
+          <p>L’accès à l’application se fait avec un compte. <a href="#contact" data-track="cta" data-track-label={`Démo ${p.name}`}>Demandez une démonstration</a> si le sujet vous intéresse.</p>
+        )}
+      </div>
+      {p.gallery.length > 0 && <div class="gallery">{p.gallery.map((g) => (
+        <figure><Image src={g.src} alt={g.alt} widths={[480, 800, 1200]} sizes="(min-width: 52rem) 580px, 92vw" quality={75} /><figcaption>{g.caption}</figcaption></figure>
+      ))}</div>}
+    </div></section>
+
+    <section class="section on-mist" id="valide"><div class="wrap split">
+      <div class="section__head"><h2>Ce qui est effectivement validé</h2><p>Uniquement ce que l’on peut vérifier dans l’application ou dans le code.</p></div>
+      <ul class="valid">{p.validated.map((v) => <li>{v}</li>)}</ul>
+    </div></section>
+
+    <section class="section" id="enseignements"><div class="wrap">
+      <div class="section__head"><h2>Enseignements techniques</h2></div>
+      <div class:list={['points', { 'points--3': p.lessons.length === 3 }]}>{p.lessons.map((l) => <div><h3>{l.title}</h3><p>{l.text}</p></div>)}</div>
+      <p class="section__more">Prestation associée : <a href={p.service.href}>{p.service.label}</a></p>
+    </div></section>
+  </article>
+
+  {p.related.length > 0 && <section class="section on-mist"><div class="wrap">
+    <div class="section__head"><h2>À lire ensuite</h2></div>
+    <ProjectGrid ids={p.related} />
+  </div></section>}
+</Base>
+<style>
+  .cover :global(img) { width: 100%; border-radius: 10px 10px 0 0; border: 1px solid var(--line); border-bottom: 0; }
+  .centered { margin-inline: auto; }
+  .arch { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: 3.25rem; }
+  @media (min-width: 56rem) { .arch { grid-template-columns: 7fr 5fr; } }
+  .tech { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+  .tech li { padding: 0.2rem 0.7rem; background: var(--white); border: 1px solid var(--line); border-radius: 4px; color: var(--blue); }
+  .gallery { display: grid; gap: 2.5rem; }
+  @media (min-width: 52rem) { .gallery { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); } }
+  .gallery :global(img) { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  figcaption { margin-top: 0.8rem; font-size: 1rem; color: var(--slate-ink); }
+  .valid { border-top: 1px solid var(--line); }
+  .valid li { position: relative; padding: 1.1rem 0 1.1rem 2.25rem; border-bottom: 1px solid var(--line); }
+  .valid li::before { content: ''; position: absolute; left: 0.3rem; top: 1.4rem; width: 0.5rem; height: 0.95rem; border: solid var(--rose-ink); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+</style>

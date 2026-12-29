@@ -1,0 +1,79 @@
+---
+import '@/styles/global.css';
+import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import Consent from '@/components/Consent.astro';
+import { site, routes } from '@/config/site';
+import { seo as pages, type PageSeo } from '@/config/seo';
+import { breadcrumbSchema, graph } from '@/lib/schema';
+import type { ServiceValue } from '@/data/services';
+
+export interface Crumb { label: string; href: string }
+
+interface Props {
+  /** Chemin de la page, clé de src/config/seo.ts. */
+  path: string;
+  /** Métadonnées fournies par le contenu (études de cas, articles). */
+  meta?: PageSeo;
+  /** Fil d'Ariane, sans l'accueil ni la page courante. */
+  parents?: Crumb[];
+  schema?: object[];
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  contact?: { title?: string; text?: string; service?: ServiceValue } | false;
+}
+
+const { path, meta, parents = [], schema = [], ogImage = '/og.png', ogType = 'website', contact = {} } = Astro.props;
+const page = meta ?? pages[path];
+if (!page) throw new Error(`Aucune métadonnée SEO pour ${path} : complétez src/config/seo.ts`);
+
+const canonical = new URL(path, Astro.site).href;
+const image = new URL(ogImage, Astro.site).href;
+const trail: Crumb[] = [{ label: 'Accueil', href: routes.home }, ...parents, { label: page.crumb, href: path }];
+const jsonLd = graph([...(path === routes.home || page.noindex ? [] : [breadcrumbSchema(trail)]), ...schema]);
+// Les pages sans formulaire renvoient vers la page Contact.
+const contactHref = contact ? '#contact' : routes.contact;
+const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    {page.noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#253D5B" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {gsc && <meta name="google-site-verification" content={gsc} />}
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Header path={path} contactHref={contactHref} />
+    <main id="contenu">
+      <slot />
+      {contact && <ContactForm {...contact} />}
+    </main>
+    <Footer contactHref={contactHref} />
+    <Consent />
+    <script>
+      import '@/scripts/analytics';
+    </script>
+  </body>
+</html>

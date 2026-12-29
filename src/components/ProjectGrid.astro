@@ -1,0 +1,14 @@
+---
+import { getEntries } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+interface Props { ids: string[]; feature?: boolean; features?: boolean }
+const { ids, feature = false, features = false } = Astro.props;
+const projects = await getEntries(ids.map((id) => ({ collection: 'projets' as const, id })));
+---
+<div class="grid">
+  {projects.map((project, i) => <div class:list={{ wide: feature && i === 0 }}><ProjectCard project={project!} feature={feature && i === 0} features={features} /></div>)}
+</div>
+<style>
+  .grid { display: grid; gap: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 52rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
+</style>

@@ -1,0 +1,15 @@
+---
+/** Deux temps d'un même système, présentés l'un au-dessus de l'autre. */
+import Flow from './Flow.astro';
+interface Props { lanes: { title: string; text: string; steps: { title: string; detail: string }[] }[] }
+---
+<div class="lanes">
+  {Astro.props.lanes.map((l) => (
+    <div class="lane"><h3>{l.title}</h3><p>{l.text}</p><Flow steps={l.steps} label={l.title} /></div>
+  ))}
+</div>
+<style>
+  .lanes { display: grid; gap: 1.5rem; }
+  .lane { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.4rem, 3.5vw, 2.5rem); }
+  .lane > p { margin: 0.4rem 0 1.9rem; color: var(--slate-ink); max-width: 44rem; }
+</style>

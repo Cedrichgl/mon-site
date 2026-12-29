@@ -1,0 +1,48 @@
+---
+/**
+ * Rubrique Ressources. Tant qu'aucun article n'est publié dans src/content/ressources,
+ * getStaticPaths ne renvoie rien : ni page vide, ni lien, ni entrée de sitemap.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { site } from '@/config/site';
+import { personId } from '@/lib/schema';
+
+type Article = CollectionEntry<'ressources'>;
+export async function getStaticPaths() {
+  const articles = (await getCollection('ressources', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+  if (articles.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { articles } },
+    ...articles.map((article) => ({ params: { slug: article.id }, props: { article } })),
+  ];
+}
+const { article, articles } = Astro.props as { article?: Article; articles?: Article[] };
+const path = article ? `/ressources/${article.id}/` : '/ressources/';
+const meta = article
+  ? { title: article.data.seoTitle, description: article.data.description, crumb: article.data.title }
+  : { title: 'Ressources Data et IA pour les entreprises', description: 'Articles sur les agents IA, le RAG, le Data Engineering et le backend Python, écrits à partir de projets réels.', crumb: 'Ressources' };
+const parents = article ? [{ label: 'Ressources', href: '/ressources/' }] : [];
+const Content = article && (await render(article)).Content;
+const date = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const schema = article ? [{
+  '@type': 'Article', headline: article.data.title, description: article.data.description, datePublished: article.data.publishedAt.toISOString(),
+  dateModified: (article.data.updatedAt ?? article.data.publishedAt).toISOString(), author: { '@type': 'Person', '@id': personId, name: site.name },
+}] : [];
+---
+<Base path={path} meta={meta} parents={parents} schema={schema} ogType={article ? 'article' : 'website'}>
+  <PageHero title={article?.data.title ?? 'Ressources'} crumb={meta.crumb} parents={parents} actions={false}><p>{meta.description}</p></PageHero>
+  <div class="wrap section">
+    {article && Content && (
+      <article class="prose">
+        <p><time datetime={article.data.publishedAt.toISOString()}>{date(article.data.publishedAt)}</time></p>
+        <Content />
+        {article.data.service && <p><a href={article.data.service.href}>{article.data.service.label}</a></p>}
+      </article>
+    )}
+    {articles && <ul class="rows rows--2">{articles.map((a) => <li><h2 class="t"><a href={`/ressources/${a.id}/`}>{a.data.title}</a></h2><p>{a.data.description}</p></li>)}</ul>}
+  </div>
+</Base>
+<style>.t { font-size: 1.3125rem; }</style>

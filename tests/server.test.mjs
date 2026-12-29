@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, beforeEach, test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createApp } from '../server/app.mjs';
+import { BUDGETS, SERVICES, createLimiter, parseContact } from '../server/contact.mjs';
+
+const valid = {
+  nom: 'Camille Exemple', email: 'camille@example.com', entreprise: 'Démo', prestation: 'assistant-rag', budget: '5k-15k',
+  message: 'Nous voulons interroger nos contrats plus facilement.', consentement: 'oui', site_web: '', duree: '9000', page: '/',
+};
+let server, base, dist, sent, behaviour;
+
+before(async () => {
+  dist = mkdtempSync(join(tmpdir(), 'site-'));
+  mkdirSync(join(dist, 'projets'));
+  writeFileSync(join(dist, 'index.html'), 'accueil');
+  writeFileSync(join(dist, 'projets', 'index.html'), 'projets');
+  writeFileSync(join(dist, '404.html'), 'introuvable');
+  const app = createApp({ dist, send: (mail) => behaviour(mail), addresses: { from: 'a@example.com', to: 'b@example.com' }, limiter: () => true });
+  await new Promise((resolve) => { server = app.listen(0, resolve); });
+  base = `http://localhost:${server.address().port}`;
+});
+beforeEach(() => { sent = []; behaviour = async (mail) => { sent.push(mail); }; });
+after(() => { server.close(); rmSync(dist, { recursive: true }); });
+
+const post = (body, headers = {}) =>
+  fetch(`${base}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+test('une demande valide est transmise, avec réponse au visiteur', async () => {
+  const res = await post(valid);
+  assert.equal(res.status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].replyTo.address, 'camille@example.com');
+  assert.match(sent[0].text, /interroger nos contrats/);
+});
+
+test('les champs obligatoires sont signalés un par un', async () => {
+  const res = await post({ duree: '9000' });
+  assert.equal(res.status, 422);
+  assert.deepEqual(Object.keys((await res.json()).errors).sort(), ['consentement', 'email', 'message', 'nom', 'prestation']);
+  assert.equal(sent.length, 0);
+});
+
+test('le champ piège et les envois trop rapides sont écartés sans le dire', async () => {
+  for (const extra of [{ site_web: 'http://spam' }, { duree: '200' }, { duree: 'x' }]) {
+    const res = await post({ ...valid, ...extra });
+    assert.equal(res.status, 200);
+  }
+  assert.equal(sent.length, 0);
+});
+
+test('aucun saut de ligne ne passe dans le sujet', () => {
+  const { data } = parseContact({ ...valid, nom: 'Camille\r\nBcc: x@example.com' });
+  assert.doesNotMatch(data.nom, /[\r\n]/);
+});
+
+test('une valeur héritée d’Object n’est pas une prestation', () => {
+  assert.ok(parseContact({ ...valid, prestation: 'constructor' }).errors.prestation);
+});
+
+test('sans JavaScript, le formulaire redirige vers la confirmation', async () => {
+  const res = await fetch(`${base}/api/contact`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ ...valid, duree: '' }) });
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('location'), '/merci/');
+  assert.equal(sent.length, 1);
+});
+
+test('une panne SMTP est signalée au visiteur', async () => {
+  behaviour = async () => { throw new Error('panne'); };
+  assert.equal((await post(valid)).status, 502);
+});
+
+test('un envoi depuis un autre site est refusé', async () => {
+  // fetch réserve l'en-tête sec-fetch-site au navigateur : on passe par le module http.
+  const { request } = await import('node:http');
+  const status = await new Promise((resolve) => {
+    const req = request(`${base}/api/contact`, { method: 'POST', headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' } }, (res) => { res.resume(); resolve(res.statusCode); });
+    req.end(JSON.stringify(valid));
+  });
+  assert.equal(status, 403);
+  assert.equal(sent.length, 0);
+});
+
+test('la limite de débit bloque puis se réinitialise', () => {
+  let time = 0;
+  const allow = createLimiter({ max: 2, windowMs: 100, now: () => time });
+  assert.deepEqual([allow('ip'), allow('ip'), allow('ip'), allow('autre')], [true, true, false, true]);
+  time = 101;
+  assert.equal(allow('ip'), true);
+});
+
+test('redirections 301, barre finale et 404', async () => {
+  const get = (path) => fetch(base + path, { redirect: 'manual' });
+  let res = await get('/portfolio?x=1');
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/projets/?x=1');
+  res = await get('/projets?a=b');
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/projets/?a=b');
+  assert.equal((await get('/projets/')).status, 200);
+  res = await get('/inconnue/');
+  assert.equal(res.status, 404);
+  assert.equal(await res.text(), 'introuvable');
+  assert.equal((await get('//example.com/projets')).status, 404);
+  assert.equal((await get('/')).headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('le formulaire et le serveur proposent les mêmes choix', () => {
+  const source = readFileSync(new URL('../src/data/services.ts', import.meta.url), 'utf8');
+  for (const [value, label] of Object.entries({ ...SERVICES, ...BUDGETS })) assert.ok(source.includes(`value: '${value}', label: '${label}'`), value);
+});

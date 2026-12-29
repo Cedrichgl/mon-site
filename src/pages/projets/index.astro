@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { categories } from '@/content.config';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+
+const all = (await getCollection('projets')).sort((a, b) => a.data.order - b.data.order);
+// Chaque projet apparaît une fois, sous sa catégorie principale ; ses autres catégories figurent sur la carte.
+const intros = {
+  ia: ['Lire, trier et répondre à partir de documents.', routes.freelanceIa, 'Prestations IA'],
+  automatisation: ['Confier les étapes répétitives, garder la décision.', routes.agents, 'Agents IA et automatisation'],
+  data: ['Collecter, modéliser et tester des données.', routes.dataEngineer, 'Prestations Data Engineering'],
+  backend: ['Des API structurées, supervisées et documentées.', routes.backend, 'Développement backend Python'],
+} as const;
+const groups = (Object.keys(intros) as (keyof typeof intros)[])
+  .map((key) => ({ key, title: categories[key], intro: intros[key], projects: all.filter((p) => p.data.categories[0] === key) }))
+  .filter((g) => g.projects.length > 0);
+const list = { '@type': 'CollectionPage', name: seo[routes.projects].title, url: new URL(routes.projects, Astro.site).href, mainEntity: { '@type': 'ItemList', itemListElement: all.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.data.name, url: new URL(`/projets/${p.id}/`, Astro.site).href })) } };
+---
+<Base path={routes.projects} schema={[list]} contact={{ title: 'Un projet similaire en tête ?', text: 'Dites-moi lequel de ces projets se rapproche de votre besoin et ce qui serait différent chez vous.' }}>
+  <PageHero title="Projets Data, IA et backend" crumb="Projets" toc={groups.map((g) => ({ label: g.title, href: `#${g.key}` }))}>
+    <p>Voici les applications et les pipelines que j’ai conçus. Ce sont des projets personnels : j’y décris ce qui fonctionne, sans client imaginaire ni résultat commercial inventé.</p>
+    <p>Les captures montrent les interfaces réelles avec des données fictives.</p>
+  </PageHero>
+  {groups.map((g, i) => (
+    <section class:list={['section', { 'on-mist': i % 2 }]} id={g.key}>
+      <div class="wrap">
+        <div class="section__head"><h2>{g.title}</h2><p>{g.intro[0]} <a href={g.intro[1]}>{g.intro[2]}</a></p></div>
+        <div class:list={['grid', { solo: g.projects.length === 1 }]}>
+          {g.projects.map((project, j) => <ProjectCard project={project} feature={g.projects.length === 1} features eager={i === 0 && j < 2} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+<style>
+  .grid { display: grid; gap: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 52rem) { .grid:not(.solo) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

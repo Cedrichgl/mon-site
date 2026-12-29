@@ -1,0 +1,126 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import Steps from '@/components/Steps.astro';
+import Faq from '@/components/Faq.astro';
+import { routes } from '@/config/site';
+import { seo } from '@/config/seo';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+
+const path = routes.freelanceIa;
+const faq = [
+  { q: 'Par quel projet IA commencer ?', a: 'Par une tâche fréquente, dont le résultat se vérifie facilement et dont l’erreur a peu de conséquences. Retrouver une information, trier des demandes ou préparer un brouillon sont de bons points de départ.' },
+  { q: 'Pourquoi ne pas utiliser simplement ChatGPT ?', a: 'Pour un usage individuel et ponctuel, c’est souvent suffisant. Un développement se justifie lorsque l’outil doit accéder à vos données, respecter des droits d’accès, s’intégrer à vos logiciels ou produire un résultat toujours au même format.' },
+  { q: 'Nos données serviront-elles à entraîner un modèle ?', a: 'Cela dépend du fournisseur et de l’offre choisie, et doit être vérifié dans ses conditions avant le projet. Avec un modèle ouvert hébergé sur une infrastructure dédiée, les données ne sont pas transmises à un fournisseur de modèle.' },
+  { q: 'Une IA peut-elle se tromper ?', a: 'Oui, et l’application doit être conçue en conséquence : sources affichées, format contrôlé, validation humaine pour les décisions sensibles, et jeu de questions de référence pour suivre la qualité.' },
+  { q: 'Quel est le coût d’utilisation après la mise en ligne ?', a: 'Avec un modèle accessible par API, il varie selon le nombre et la longueur des demandes. Avec un modèle hébergé en privé, il correspond surtout au serveur. J’estime ces coûts dès la conception.' },
+  { q: 'Combien de temps faut-il pour développer une application IA ?', a: 'Cela dépend du nombre de sources à connecter et du niveau d’exigence. Je propose généralement de commencer par un prototype au périmètre réduit, pour vérifier l’utilité avant d’investir davantage.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Développement d’applications d’intelligence artificielle', seo[path].description, path), faqSchema(faq)]}
+  contact={{ title: 'Quelle tâche aimeriez-vous confier à l’IA ?', text: 'Décrivez-la telle qu’elle se passe aujourd’hui. Je vous dirai si l’IA est la bonne réponse, et sinon ce qui conviendrait mieux.', service: 'application-ia' }}>
+  <PageHero title="Freelance IA à Paris" crumb={seo[path].crumb}
+    toc={[
+      { label: 'Applications sur mesure', href: '#applications' }, { label: 'Agents IA', href: '#agents' }, { label: 'Assistants RAG', href: '#rag' },
+      { label: 'IA privée', href: '#ia-privee' }, { label: 'Mes applications IA', href: '#realisations' }, { label: 'Technologies', href: '#technologies' }, { label: 'Méthode', href: '#methode' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Je développe des applications d’intelligence artificielle qui accomplissent une tâche précise dans votre entreprise : retrouver, trier, résumer, rédiger, extraire.</p>
+    <p>Certaines sont en ligne. Vous pouvez les examiner avant de me contacter.</p>
+    <a slot="action" class="btn btn--ghost" href="#realisations">Voir les applications</a>
+  </PageHero>
+
+  <section class="section" id="applications">
+    <div class="wrap split">
+      <div class="section__head"><h2>Développer une application IA autour de votre métier</h2></div>
+      <div class="prose">
+        <p>Les modèles de langage savent lire un texte, en extraire une information, le comparer à un autre ou en proposer un nouveau. Ces capacités prennent de la valeur lorsqu’elles sont reliées à vos données et placées au bon endroit de votre processus.</p>
+        <h3>Quelques applications possibles</h3>
+        <ul>
+          <li>Extraire les échéances et les montants d’une série de contrats vers un tableau.</li>
+          <li>Qualifier les demandes entrantes et les orienter vers la bonne personne.</li>
+          <li>Préparer un compte rendu ou une première réponse, à relire avant envoi.</li>
+          <li>Comparer un document reçu à un modèle et signaler les écarts.</li>
+        </ul>
+        <p>L’application gère le reste : comptes, droits, historique, export et connexion à vos outils. Cette partie relève du <a href={routes.backend}>développement backend en Python</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist">
+    <div class="wrap duo">
+      <article id="agents">
+        <h2>Agents IA</h2>
+        <p>Un agent reçoit un objectif et enchaîne les étapes pour l’atteindre : consulter une source, utiliser un outil, vérifier un résultat, demander une validation. Il s’intègre à vos logiciels par leurs API.</p>
+        <p>Il convient aux tâches répétitives qui demandent un peu de jugement, comme trier des publications ou préparer une relance.</p>
+        <p><a href={routes.agents}>Tout savoir sur le développement d’agents IA</a></p>
+      </article>
+      <article id="rag">
+        <h2>Assistants documentaires RAG</h2>
+        <p>Un assistant RAG cherche d’abord dans vos documents, puis rédige sa réponse à partir des passages trouvés. Chaque affirmation peut être contrôlée à la source.</p>
+        <p>Il s’adresse aux cabinets et aux entreprises dont le savoir se trouve dans des contrats, des dossiers ou des procédures.</p>
+        <p><a href={routes.rag}>Comprendre l’assistant IA RAG</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="ia-privee">
+    <div class="wrap split">
+      <div class="section__head"><h2>IA privée et confidentialité</h2></div>
+      <div class="prose">
+        <p>Utiliser un modèle par API revient à transmettre du texte à un fournisseur. C’est acceptable pour certains usages, pas pour tous. Le secret professionnel, des données de santé ou une clause contractuelle peuvent l’exclure.</p>
+        <p>Lorsque le projet le permet, je propose une autre architecture : un modèle ouvert, comme Mistral ou Llama, installé sur un serveur qui vous est dédié. Les documents, l’index et le modèle restent alors dans un périmètre que vous choisissez.</p>
+        <h3>Ce qu’il faut peser</h3>
+        <ul>
+          <li><strong>La qualité.</strong> Un modèle ouvert plus léger suffit à de nombreuses tâches, mais pas à toutes. On le vérifie sur vos cas réels.</li>
+          <li><strong>Le coût.</strong> Un serveur capable d’exécuter un modèle se paie même lorsqu’il est peu utilisé.</li>
+          <li><strong>La sécurité.</strong> L’hébergement privé réduit la circulation des données, il ne remplace ni la gestion des accès, ni les sauvegardes, ni les mises à jour.</li>
+        </ul>
+        <p class="note">Aucune architecture ne garantit à elle seule la conformité au RGPD. Je documente les flux de données et les durées de conservation, pour que votre délégué à la protection des données ou votre conseil puisse se prononcer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="realisations">
+    <div class="wrap">
+      <div class="section__head"><h2>Mes applications IA</h2><p>Trois applications que j’ai conçues et développées de bout en bout. Les captures montrent les interfaces réelles, avec des données fictives.</p></div>
+      <ProjectGrid ids={['assistant-documentaire-rag', 'agent-veille-juridique', 'cadence-prospection']} feature features />
+    </div>
+  </section>
+
+  <section class="section" id="technologies">
+    <div class="wrap split">
+      <div class="section__head"><h2>Ma stack IA</h2><p>Le modèle est un composant remplaçable. Le reste de l’application ne doit pas en dépendre.</p></div>
+      <ul class="rows">
+        <li><h3>LangChain et LlamaIndex</h3><p>Pour découper les documents, interroger l’index et faire dialoguer l’application avec différents modèles.</p></li>
+        <li><h3>PostgreSQL et pgvector</h3><p>Pour stocker au même endroit les données de l’application et les vecteurs qui servent à la recherche sémantique.</p></li>
+        <li><h3>Mistral et Llama</h3><p>Des modèles ouverts, à envisager lorsque les données doivent rester sur une infrastructure dédiée.</p></li>
+        <li><h3>OpenAI et Gemini</h3><p>Des modèles accessibles par API, utilisés dans mes démonstrations et adaptés aux données non sensibles.</p></li>
+        <li><h3>FastAPI, Docker et GitHub Actions</h3><p>Pour exposer l’application, la tester et la déployer de façon identique à chaque version.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="methode">
+    <div class="wrap split">
+      <div class="section__head"><h2>De l’idée à l’application en service</h2></div>
+      <Steps steps={[
+        { title: 'Choisir le bon cas d’usage', text: 'Nous partons d’exemples réels et définissons ce qu’est une bonne réponse. Ces exemples serviront ensuite à évaluer l’application.' },
+        { title: 'Construire un prototype', text: 'Un périmètre volontairement réduit, testé par quelques utilisateurs. Il permet de décider de poursuivre, de réorienter ou d’arrêter.' },
+        { title: 'Intégrer', text: 'Connexion à vos données et à vos outils, gestion des droits, interface adaptée aux personnes qui l’utiliseront.' },
+        { title: 'Évaluer', text: 'Mesure des réponses sur les exemples de départ, recherche des cas d’échec et réglage des garde-fous.' },
+        { title: 'Déployer et suivre', text: 'Mise en production, suivi des erreurs et des coûts, puis ajustements selon l’usage constaté.' },
+      ]} />
+    </div>
+  </section>
+
+  <Faq items={faq} title="Vos questions avant de développer une application IA">
+    <p>Le projet touche aussi à vos données ? Lisez <a href={routes.dataIa}>la page dédiée aux missions Data et IA</a>.</p>
+  </Faq>
+</Base>
+<style>
+  .duo { display: grid; gap: 3rem clamp(2.5rem, 6vw, 6rem); }
+  @media (min-width: 52rem) { .duo { grid-template-columns: 1fr 1fr; } }
+  .duo p { margin-top: 1rem; }
+  .duo p:last-child { font-weight: 600; }
+</style>

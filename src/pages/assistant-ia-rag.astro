@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Lanes from '@/components/Lanes.astro';
+import Faq from '@/components/Faq.astro';
+import { routes, site } from '@/config/site';
+import { seo } from '@/config/seo';
+import { faqSchema, serviceSchema } from '@/lib/schema';
+import shot from '@/assets/projets/ragprod-conversation.webp';
+
+const path = routes.rag;
+const study = '/projets/assistant-documentaire-rag/';
+const faq = [
+  { q: 'Quels documents peut-on interroger ?', a: 'Ma démonstration accepte les PDF, les documents Word, les fichiers texte et les pages web. D’autres sources, comme un espace de stockage partagé ou une base interne, peuvent être ajoutées dans un développement sur mesure. Les documents scannés demandent une étape de reconnaissance de texte.' },
+  { q: 'L’assistant peut-il inventer une réponse ?', a: 'Le risque diminue nettement lorsque la réponse doit s’appuyer sur des passages retrouvés, mais il ne disparaît pas. C’est pourquoi les sources sont affichées et consultables. Pour une décision importante, la vérification reste nécessaire.' },
+  { q: 'Un cabinet soumis au secret professionnel peut-il utiliser un assistant RAG ?', a: 'La question se tranche au cas par cas, selon l’architecture et vos obligations. Un hébergement dédié avec un modèle ouvert évite de transmettre les textes à un fournisseur de modèle. Je décris précisément les flux de données pour que vous puissiez vous prononcer, au besoin avec votre ordre ou votre conseil.' },
+  { q: 'Comment les droits d’accès sont-ils respectés ?', a: 'Le filtre s’applique au moment de la recherche : un utilisateur n’obtient que des passages issus de documents auxquels il a droit. Le modèle ne voit jamais les autres.' },
+  { q: 'Que se passe-t-il lorsqu’un document change ?', a: 'Il doit être indexé à nouveau, automatiquement si la source est connectée. L’ancienne version est retirée de l’index pour éviter les réponses périmées.' },
+  { q: 'Faut-il entraîner un modèle sur nos documents ?', a: 'Non. Avec le RAG, le modèle n’est pas modifié : il lit les passages utiles au moment de la question. Un document peut donc être ajouté ou retiré à tout moment.' },
+];
+---
+<Base path={path} schema={[serviceSchema('Développement d’assistants IA RAG', seo[path].description, path), faqSchema(faq)]}
+  contact={{ title: 'Parlons de vos documents', text: 'Indiquez le type de documents, leur volume approximatif et leur niveau de confidentialité. N’envoyez aucun document par ce formulaire.', service: 'assistant-rag' }}>
+  <PageHero title="Assistant IA RAG : interrogez vos documents internes" crumb={seo[path].crumb} parents={[{ label: 'Freelance IA Paris', href: routes.freelanceIa }]} cta="Parler de vos documents"
+    toc={[
+      { label: 'Pour qui ?', href: '#pour-qui' }, { label: 'Fonctionnement', href: '#fonctionnement' }, { label: 'Démonstration', href: '#demonstration' }, { label: 'Cas d’usage', href: '#cas-usage' },
+      { label: 'Architecture et hébergement', href: '#architecture' }, { label: 'Avantages et limites', href: '#limites' }, { label: 'Questions fréquentes', href: '#faq' },
+    ]}>
+    <p>Posez une question en langage courant. L’assistant retrouve les bons passages dans vos contrats, dossiers ou procédures et rédige une réponse que vous pouvez vérifier à la page près.</p>
+    <a slot="action" class="btn btn--ghost" href={site.demos.ragprod} target="_blank" rel="noopener" data-track="demo" data-track-label="Assistant RAG, introduction">Essayer la démo<span class="sr-only"> (nouvel onglet)</span></a>
+  </PageHero>
+
+  <section class="section" id="pour-qui">
+    <div class="wrap">
+      <div class="section__head"><h2>Pour les métiers où la réponse est dans un document</h2></div>
+      <div class="points">
+        <div><h3>Cabinets d’avocats</h3><p>Retrouver une clause dans des dossiers anciens, comparer un contrat et ses avenants, préparer un rendez-vous à partir des pièces.</p></div>
+        <div><h3>Cabinets comptables</h3><p>Consulter lettres de mission, conventions collectives et procédures internes sans interrompre un collègue.</p></div>
+        <div><h3>PME</h3><p>Donner à chacun un accès simple aux offres, aux conditions de vente et aux consignes, y compris aux nouveaux arrivants.</p></div>
+        <div><h3>Entreprises à forte documentation</h3><p>Exploiter manuels techniques, normes et comptes rendus répartis entre plusieurs services.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="fonctionnement">
+    <div class="wrap">
+      <div class="section__head"><h2>Comment fonctionne le RAG</h2><p>RAG signifie génération augmentée par la recherche. Le modèle ne répond pas de mémoire : il lit d’abord les passages utiles.</p></div>
+      <Lanes lanes={[
+        { title: 'Une fois par document : l’indexation', text: 'Le texte est découpé en extraits. Chaque extrait est converti en une suite de nombres, un vecteur, qui représente son sens.', steps: [
+          { title: 'Document', detail: 'PDF, Word, page web' }, { title: 'Extraction', detail: 'Texte et numéro de page' }, { title: 'Découpage', detail: 'Extraits cohérents' }, { title: 'Index', detail: 'Vecteurs dans pgvector' } ] },
+        { title: 'À chaque question : la recherche puis la réponse', text: 'La question est convertie de la même façon. Les extraits au sens le plus proche sont transmis au modèle, qui rédige à partir d’eux.', steps: [
+          { title: 'Question', detail: 'En langage courant' }, { title: 'Recherche sémantique', detail: 'Par le sens, pas par le mot' }, { title: 'Rédaction', detail: 'À partir des extraits seuls' }, { title: 'Réponse citée', detail: 'Document, page, passage' } ] },
+      ]} />
+      <div class="points gap">
+        <div><h3>Pourquoi la recherche sémantique change tout</h3><p>Une recherche classique sur « rupture anticipée » ignore une clause intitulée « résiliation avant terme ». La recherche sémantique rapproche les deux, car elle compare des sens et non des mots.</p></div>
+        <div><h3>Pourquoi les citations sont indispensables</h3><p>Une réponse isolée doit être crue sur parole. Avec sa source, elle se vérifie en quelques secondes. L’assistant devient un moyen d’accéder plus vite au document, sans se substituer à lui.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="demonstration">
+    <div class="wrap demo">
+      <Image src={shot} alt="Assistant documentaire : question sur un préavis, réponse et passage du contrat surligné" widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 700px, 92vw" quality={75} />
+      <div>
+        <h2>Un prototype fonctionnel, à essayer maintenant</h2>
+        <p>J’ai développé et mis en ligne un assistant complet : ajout de documents, questions sur plusieurs fichiers, sources surlignées, export Word et suppression des données.</p>
+        <p>La session d’essai ne demande aucun compte. Elle s’appuie sur des modèles accessibles par API : utilisez un document public ou anonymisé.</p>
+        <div class="actions">
+          <a class="btn" href={site.demos.ragprod} target="_blank" rel="noopener" data-track="demo" data-track-label="Assistant RAG, démonstration">Essayer la démo<span class="sr-only"> (nouvel onglet)</span></a>
+          <a class="btn btn--ghost" href={site.demos.ragprodVideo} target="_blank" rel="noopener" data-track="video" data-track-label="Assistant RAG">Voir la vidéo<span class="sr-only"> (nouvel onglet)</span></a>
+        </div>
+        <p><a href={study}>Lire l’étude de cas de l’assistant documentaire</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="cas-usage">
+    <div class="wrap split">
+      <div class="section__head"><h2>Des questions que l’on peut lui poser</h2><p>Exemples fictifs, à transposer à votre documentation.</p></div>
+      <ul class="rows">
+        <li><h3>« Quels baux arrivent à échéance avant juin ? »</h3><p>Lorsque la question porte sur un ensemble entier de documents, une extraction préalable des dates vers une table donne un résultat plus sûr que le RAG seul. Je combine alors les deux.</p></li>
+        <li><h3>« L’avenant modifie-t-il le délai de paiement ? »</h3><p>L’assistant interroge les deux documents et précise lequel contient chaque information.</p></li>
+        <li><h3>« Quelle est la marche à suivre en cas d’accident du travail ? »</h3><p>Il renvoie à la procédure en vigueur et ouvre la page concernée.</p></li>
+        <li><h3>« Avons-nous déjà traité un dossier similaire ? »</h3><p>Il retrouve des cas proches même si les termes employés diffèrent.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap split">
+      <div class="section__head"><h2>Architecture et hébergement privé</h2></div>
+      <div class="prose">
+        <p>L’assistant comprend une interface web, une API en Python, une base PostgreSQL et un modèle de langage. L’extension pgvector permet de conserver l’index dans la même base que les comptes et les conversations.</p>
+        <h3>Deux façons de l’héberger</h3>
+        <ul>
+          <li><strong>Avec un modèle accessible par API.</strong> La mise en place est rapide et la qualité élevée. Les extraits utiles sont transmis au fournisseur à chaque question.</li>
+          <li><strong>Avec un modèle ouvert sur un serveur dédié.</strong> Mistral ou Llama traitent les textes dans votre périmètre. Il faut prévoir un serveur adapté et vérifier la qualité sur vos documents.</li>
+        </ul>
+        <p>Le choix dépend de la sensibilité des documents, du nombre d’utilisateurs et du budget. L’application est conçue pour que ce choix puisse évoluer. J’explique cette approche dans la partie consacrée à <a href={`${routes.freelanceIa}#ia-privee`}>l’IA privée</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-mist" id="limites">
+    <div class="wrap">
+      <div class="section__head"><h2>Avantages et limites</h2><p>Mieux vaut connaître les secondes avant d’investir.</p></div>
+      <div class="sides">
+        <div><h3>Ce qu’il fait bien</h3><ul class="side"><li>Trouver une information précise, même formulée autrement</li><li>Répondre à partir de documents mis à jour, sans réentraînement</li><li>Croiser quelques documents en indiquant l’origine de chaque point</li><li>Rendre une documentation accessible à toute une équipe</li></ul></div>
+        <div><h3>Ce qu’il fait moins bien</h3><ul class="side side--no"><li>Compter ou comparer sur des centaines de documents à la fois</li><li>Lire des scans de mauvaise qualité, des schémas ou des tableaux complexes</li><li>Répondre correctement si le document source est faux ou périmé</li><li>Donner un avis professionnel : il restitue, il ne conseille pas</li></ul></div>
+      </div>
+      <p class="section__more">Une bonne partie du résultat se joue dans la préparation des sources, un travail de <a href={routes.dataEngineer}>Data Engineering</a> à part entière.</p>
+    </div>
+  </section>
+
+  <Faq items={faq} />
+</Base>
+<style>
+  .gap { margin-top: 3.5rem; }
+  .demo { display: grid; gap: 2.5rem clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .demo :global(img) { border-radius: 8px; border: 1px solid var(--line); }
+  .demo p { margin-top: 1.1rem; }
+  .demo .actions { margin-block: 1.75rem; }
+  @media (min-width: 60rem) { .demo { grid-template-columns: 7fr 5fr; } }
+  .sides { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+  @media (min-width: 48rem) { .sides { grid-template-columns: 1fr 1fr; } }
+  .side { margin-top: 1rem; border-top: 3px solid var(--blue); }
+  .side--no { border-color: var(--rose); }
+  .side li { padding-block: 0.85rem; border-bottom: 1px solid var(--line); }
+</style>

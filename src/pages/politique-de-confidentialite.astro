@@ -1,0 +1,32 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Todo from '@/components/Todo.astro';
+import { routes, site } from '@/config/site';
+const ga = Boolean(import.meta.env.PUBLIC_GA4_ID);
+const plausible = Boolean(import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN);
+---
+<Base path={routes.privacy}>
+  <PageHero title="Politique de confidentialité" crumb="Politique de confidentialité" actions={false}><p>Quelles données ce site recueille, pourquoi, et comment exercer vos droits.</p></PageHero>
+  <div class="wrap section"><div class="prose">
+    <h2>Responsable du traitement</h2>
+    <p>{site.name}, joignable par le <a href="#contact">formulaire de contact</a> ou à l’adresse <Todo value={site.email} label="adresse email professionnelle" />.</p>
+    <h2>Formulaire de contact</h2>
+    <p>Le formulaire recueille votre nom, votre adresse email, la prestation recherchée, la description de votre projet et, si vous les indiquez, votre entreprise et votre budget. La page depuis laquelle vous écrivez est également transmise.</p>
+    <ul>
+      <li><strong>Finalité :</strong> répondre à votre demande et préparer une éventuelle proposition.</li>
+      <li><strong>Base légale :</strong> votre consentement, donné en cochant la case prévue. Vous pouvez le retirer à tout moment.</li>
+      <li><strong>Destinataire :</strong> {site.name} uniquement. Les demandes sont acheminées par email par <Todo value={site.legal.emailProvider} label="prestataire d’envoi d’emails" />.</li>
+      <li><strong>Conservation :</strong> trois ans au maximum après le dernier échange, si aucun contrat n’est conclu.</li>
+    </ul>
+    <p>Le site n’enregistre pas ces informations dans une base de données. Votre adresse IP est utilisée quelques minutes, en mémoire, pour limiter les envois abusifs.</p>
+    <h2>Mesure d’audience</h2>
+    {ga && <p>Avec votre accord seulement, Google Analytics mesure les pages vues, les clics sur les principaux liens et l’envoi du formulaire. Sans accord, aucun script de Google n’est chargé. Votre choix est mémorisé dans votre navigateur et peut être modifié avec le lien « Gérer les cookies » en bas de page.</p>}
+    {plausible && <p>La fréquentation est mesurée avec Plausible, sans cookie et sans identification des visiteurs.</p>}
+    {!ga && !plausible && <p>Ce site n’utilise actuellement aucun outil de mesure d’audience et ne dépose aucun cookie.</p>}
+    <h2>Liens vers d’autres sites</h2>
+    <p>Les démonstrations, les vidéos et GitHub sont des services distincts, soumis à leurs propres règles. N’importez pas de document confidentiel dans une démonstration publique.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+  </div></div>
+</Base>

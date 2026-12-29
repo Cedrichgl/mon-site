@@ -1,0 +1,30 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Todo from '@/components/Todo.astro';
+import { routes, site } from '@/config/site';
+const l = site.legal;
+---
+<Base path={routes.legal}>
+  <PageHero title="Mentions légales" crumb="Mentions légales" actions={false}><p>Informations relatives à l’éditeur et à l’hébergeur de ce site.</p></PageHero>
+  <div class="wrap section"><div class="prose">
+    <h2>Éditeur du site</h2>
+    <ul>
+      <li>Nom : {site.name}, également directeur de la publication</li>
+      <li>Statut : <Todo value={l.status} label="statut juridique" /></li>
+      <li>SIRET : <Todo value={l.siret} label="numéro SIRET" /></li>
+      <li>TVA : <Todo value={l.vat} label="numéro de TVA ou mention d’exonération" /></li>
+      <li>Adresse : <Todo value={l.address} label="adresse professionnelle" /></li>
+      <li>Email : <Todo value={site.email} label="adresse email professionnelle" /></li>
+    </ul>
+    <h2>Hébergement</h2>
+    <ul>
+      <li>Hébergeur : <Todo value={l.hostName} label="nom de l’hébergeur" /></li>
+      <li>Coordonnées : <Todo value={l.hostAddress} label="adresse et téléphone de l’hébergeur" /></li>
+    </ul>
+    <h2>Propriété intellectuelle</h2>
+    <p>Les textes, les schémas et les captures de ce site sont la propriété de {site.name}, sauf mention contraire. Les noms de technologies et de services cités appartiennent à leurs propriétaires respectifs.</p>
+    <h2>Données personnelles</h2>
+    <p>Le traitement des informations transmises par le formulaire est décrit dans la <a href={routes.privacy}>politique de confidentialité</a>.</p>
+  </div></div>
+</Base>

@@ -1,0 +1,20 @@
+---
+import { routes } from '@/config/site';
+const enabled = Boolean(import.meta.env.PUBLIC_GA4_ID);
+---
+{enabled && (
+  <section class="consent" data-consent hidden aria-label="Mesure d’audience">
+    <p>
+      J’aimerais mesurer la fréquentation du site avec Google Analytics. Rien n’est chargé sans votre accord.{' '}<a href={routes.privacy}>En savoir plus</a>
+    </p>
+    <div class="consent__choices">
+      <button type="button" class="btn btn--ghost" data-consent-choice="non">Refuser</button>
+      <button type="button" class="btn btn--ghost" data-consent-choice="oui">Accepter</button>
+    </div>
+  </section>
+)}
+<style>
+  .consent { position: fixed; z-index: 60; inset: auto 1rem 1rem; max-width: 30rem; padding: 1.25rem 1.5rem; background: var(--white); border: 2px solid var(--blue); border-radius: 8px; }
+  .consent[hidden] { display: none; }
+  .consent__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+</style>
