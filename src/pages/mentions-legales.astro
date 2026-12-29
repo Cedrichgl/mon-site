@@ -13,7 +13,7 @@ const l = site.legal;
       <li>Nom : {site.name}, également directeur de la publication</li>
       <li>Statut : <Todo value={l.status} label="statut juridique" /></li>
       <li>SIRET : <Todo value={l.siret} label="numéro SIRET" /></li>
-      <li>TVA : <Todo value={l.vat} label="numéro de TVA ou mention d’exonération" /></li>
+      <li>TVA : <Todo value={l.vat?.replace(/^TVA /, '')} label="numéro de TVA ou mention d’exonération" /></li>
       <li>Adresse : <Todo value={l.address} label="adresse professionnelle" /></li>
       <li>Email : <Todo value={site.email} label="adresse email professionnelle" /></li>
     </ul>

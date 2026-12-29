@@ -11,7 +11,7 @@ export const site = {
 
   github: 'https://github.com/Cedrichgl',
   linkedin: '', // À COMPLÉTER : adresse du profil LinkedIn
-  email: '', // À COMPLÉTER : adresse professionnelle à afficher (facultatif)
+  email: 'cedrichiheglo@gmail.com',
 
   demos: {
     ragprod: 'https://ragprod.srv1369915.hstgr.cloud/',
@@ -19,12 +19,12 @@ export const site = {
   },
 
   legal: {
-    status: '', // À COMPLÉTER : ex. « Entrepreneur individuel »
+    status: 'Entrepreneur individuel (EI), micro-entreprise',
     siret: '882 727 555 00014',
     address: '', // À COMPLÉTER : adresse professionnelle ou de domiciliation
-    vat: '', // À COMPLÉTER : n° de TVA, ou mention « TVA non applicable, art. 293 B du CGI »
-    hostName: 'Railway',
-    hostAddress: '', // À COMPLÉTER : adresse et téléphone de Railway, voir ses conditions d'utilisation
+    vat: 'TVA non applicable, art. 293 B du CGI',
+    hostName: 'Railway Corporation',
+    hostAddress: '548 Market St Suite 68956, San Francisco, CA 94104, États-Unis. Téléphone : +1 (415) 707-7675',
     emailProvider: 'Resend',
   },
 } as const;
