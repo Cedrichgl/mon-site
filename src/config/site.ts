@@ -23,9 +23,9 @@ export const site = {
     siret: '', // À COMPLÉTER
     address: '', // À COMPLÉTER : adresse professionnelle ou de domiciliation
     vat: '', // À COMPLÉTER : n° de TVA, ou mention « TVA non applicable, art. 293 B du CGI »
-    hostName: '', // À COMPLÉTER : nom de l'hébergeur
-    hostAddress: '', // À COMPLÉTER : adresse et téléphone de l'hébergeur
-    emailProvider: '', // À COMPLÉTER : prestataire SMTP qui achemine les demandes
+    hostName: 'Railway',
+    hostAddress: '', // À COMPLÉTER : adresse et téléphone de Railway, voir ses conditions d'utilisation
+    emailProvider: '', // À COMPLÉTER : prestataire (Resend, IONOS…) qui achemine les demandes
   },
 } as const;
 

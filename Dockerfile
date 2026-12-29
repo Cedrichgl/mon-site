@@ -8,7 +8,6 @@ ARG PUBLIC_SITE_URL
 ARG PUBLIC_GSC_VERIFICATION
 ARG PUBLIC_PLAUSIBLE_DOMAIN
 ARG PUBLIC_GA4_ID
-RUN test -n "$PUBLIC_SITE_URL" || (echo "PUBLIC_SITE_URL est obligatoire (--build-arg)" && exit 1)
 RUN npm run build && npm run verify
 
 FROM node:22-alpine

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createApp } from '../server/app.mjs';
+import { createSender } from '../server/mailer.mjs';
 import { BUDGETS, SERVICES, createLimiter, parseContact } from '../server/contact.mjs';
 
 const valid = {
@@ -111,4 +112,53 @@ test('redirections 301, barre finale et 404', async () => {
 test('le formulaire et le serveur proposent les mêmes choix', () => {
   const source = readFileSync(new URL('../src/data/services.ts', import.meta.url), 'utf8');
   for (const [value, label] of Object.entries({ ...SERVICES, ...BUDGETS })) assert.ok(source.includes(`value: '${value}', label: '${label}'`), value);
+});
+
+/** fetch interdit de choisir l'en-tête Host : on passe par le module http. */
+async function visit(options, path, headers, method = 'GET', body) {
+  const { request } = await import('node:http');
+  const app = createApp({ dist, send: async () => {}, addresses: {}, siteUrl: 'https://www.exemple.fr', ...options });
+  const local = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+  try {
+    return await new Promise((resolve, reject) => {
+      const req = request({ port: local.address().port, path, method, headers }, (res) => { res.resume(); resolve(res); });
+      req.on('error', reject);
+      req.end(body);
+    });
+  } finally { local.close(); }
+}
+
+test('la racine du domaine renvoie vers www, sans toucher aux autres adresses', async () => {
+  const res = await visit({}, '/projets/?a=b', { host: 'exemple.fr' });
+  assert.equal(res.statusCode, 301);
+  assert.equal(res.headers.location, 'https://www.exemple.fr/projets/?a=b');
+  assert.equal((await visit({}, '/', { host: 'www.exemple.fr' })).statusCode, 200);
+  assert.equal((await visit({}, '/healthz', { host: 'exemple.fr' })).statusCode, 200);
+  assert.equal((await visit({}, '/', { host: 'www.exemple.fr' })).headers['x-robots-tag'], undefined);
+  const technical = await visit({}, '/', { host: 'mon-site.up.railway.app' });
+  assert.equal(technical.statusCode, 200);
+  assert.equal(technical.headers['x-robots-tag'], 'noindex');
+});
+
+test('la limite de débit suit l’adresse du visiteur, pas celle du proxy', async () => {
+  const keys = [];
+  const limiter = (key) => { keys.push(key); return true; };
+  const headers = { 'content-type': 'application/json', 'x-real-ip': '203.0.113.7' };
+  await visit({ limiter, clientIpHeader: 'x-real-ip' }, '/api/contact', headers, 'POST', JSON.stringify(valid));
+  await visit({ limiter }, '/api/contact', headers, 'POST', JSON.stringify(valid));
+  assert.equal(keys[0], '203.0.113.7');
+  assert.notEqual(keys[1], '203.0.113.7');
+});
+
+test('Resend reçoit la demande, et un refus remonte en erreur', async () => {
+  const env = { CONTACT_FROM: 'a@example.com', CONTACT_TO: 'b@example.com', RESEND_API_KEY: 'cle' };
+  let call;
+  const mail = { from: 'a@example.com', to: 'b@example.com', replyTo: { name: 'X', address: 'x@example.com' }, subject: 's', text: 't' };
+  await createSender(env, async (url, init) => { call = { url, init }; return new Response('{}'); })(mail);
+  assert.equal(call.url, 'https://api.resend.com/emails');
+  assert.equal(call.init.headers.Authorization, 'Bearer cle');
+  assert.deepEqual(JSON.parse(call.init.body), { from: 'a@example.com', to: ['b@example.com'], reply_to: 'x@example.com', subject: 's', text: 't' });
+  await assert.rejects(createSender(env, async () => new Response('', { status: 403 }))(mail), { code: 'RESEND_403' });
+  assert.equal(createSender({ ...env, CONTACT_TO: '' }), null);
+  assert.equal(createSender({ ...env, RESEND_API_KEY: '' }), null);
 });

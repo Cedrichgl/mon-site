@@ -24,7 +24,9 @@ const CSP = [
  * @param {null | ((mail: object) => Promise<unknown>)} options.send  envoi d'email, null si non configuré
  * @param {{from?: string, to?: string}} options.addresses
  */
-export function createApp({ dist, send, addresses = {}, trustProxy = 0, limiter = createLimiter() }) {
+export function createApp({ dist, send, addresses = {}, trustProxy = 0, clientIpHeader = '', siteUrl = '', limiter = createLimiter() }) {
+  const official = siteUrl ? new URL(siteUrl) : null;
+  const alias = official && (official.hostname.startsWith('www.') ? official.hostname.slice(4) : `www.${official.hostname}`);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
@@ -42,6 +44,14 @@ export function createApp({ dist, send, addresses = {}, trustProxy = 0, limiter 
 
   app.get('/healthz', (_req, res) => res.type('text').send('ok'));
 
+  // Une seule adresse officielle : cedrichiheglo.com → www.cedrichiheglo.com.
+  // L'adresse technique de l'hébergeur reste consultable, mais hors de Google.
+  app.use((req, res, next) => {
+    if (alias && req.hostname === alias) return res.redirect(301, official.origin + req.originalUrl);
+    if (/\.up\.railway\.app$/.test(req.hostname ?? '')) res.set('X-Robots-Tag', 'noindex');
+    next();
+  });
+
   app.post('/api/contact', express.json({ limit: '32kb' }), express.urlencoded({ extended: false, limit: '32kb' }), async (req, res) => {
     const wantsJson = Boolean(req.is('json'));
     const fail = (status, message, errors) =>
@@ -49,7 +59,7 @@ export function createApp({ dist, send, addresses = {}, trustProxy = 0, limiter 
 
     // Un formulaire envoyé depuis un autre site est refusé.
     if (req.get('sec-fetch-site') === 'cross-site') return fail(403, 'Envoi refusé : utilisez le formulaire du site.');
-    if (!limiter(req.ip)) return fail(429, 'Trop d’envois en peu de temps. Réessayez dans un quart d’heure.');
+    if (!limiter((clientIpHeader && req.get(clientIpHeader)) || req.ip)) return fail(429, 'Trop d’envois en peu de temps. Réessayez dans un quart d’heure.');
 
     const { spam, errors, data } = parseContact(req.body);
     const success = () => (wantsJson ? res.json({ ok: true }) : res.redirect(303, '/merci/'));
@@ -60,7 +70,7 @@ export function createApp({ dist, send, addresses = {}, trustProxy = 0, limiter 
     }
     if (errors) return fail(422, 'Certains champs sont à corriger.', errors);
     if (!send) {
-      console.error('[contact] envoi impossible : configuration SMTP incomplète (voir .env.example)');
+      console.error('[contact] envoi impossible : configuration d’envoi incomplète (voir .env.example)');
       return fail(503, 'L’envoi est momentanément indisponible. Votre texte est conservé, réessayez plus tard.');
     }
     try {

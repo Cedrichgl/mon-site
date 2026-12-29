@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import nodemailer from 'nodemailer';
 import { createApp } from './app.mjs';
+import { createSender } from './mailer.mjs';
+import { DEFAULT_SITE_URL } from './site-url.mjs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
@@ -12,22 +13,8 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
-let send = null;
-if (env.SMTP_HOST && env.CONTACT_FROM && env.CONTACT_TO) {
-  const port = Number(env.SMTP_PORT || 587);
-  const transport = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    requireTLS: port !== 465, // la demande ne circule jamais en clair
-    auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined,
-    connectionTimeout: 10_000,
-    socketTimeout: 15_000,
-  });
-  send = (mail) => transport.sendMail(mail);
-} else {
-  console.warn('[contact] SMTP non configuré : le formulaire répondra « indisponible ». Voir .env.example.');
-}
+const send = createSender(env);
+if (!send) console.warn('[contact] Envoi non configuré : le formulaire répondra « indisponible ». Voir .env.example.');
 
 const port = Number(env.PORT || 3000);
 const app = createApp({
@@ -35,6 +22,9 @@ const app = createApp({
   send,
   addresses: { from: env.CONTACT_FROM, to: env.CONTACT_TO },
   trustProxy: Number(env.TRUST_PROXY || 0),
+  // Railway place l'adresse du visiteur dans X-Real-IP et réécrit toute valeur envoyée par le client.
+  clientIpHeader: env.CLIENT_IP_HEADER || (env.RAILWAY_ENVIRONMENT_NAME ? 'x-real-ip' : ''),
+  siteUrl: env.PUBLIC_SITE_URL || DEFAULT_SITE_URL,
 });
 const server = app.listen(port, (error) => {
   if (error) {

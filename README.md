@@ -27,24 +27,27 @@ L'intégration continue (`.github/workflows/ci.yml`) lance ces contrôles à cha
 Les informations manquantes s'affichent sur un fond jaune, `[À compléter : …]`, dans les mentions légales et la politique de confidentialité.
 
 1. `src/config/site.ts` : `linkedin`, `email` et le bloc `legal` (statut, SIRET, adresse, TVA, hébergeur, prestataire d'emails).
-2. `PUBLIC_SITE_URL` : le domaine définitif. Sans lui, canonical, sitemap et Open Graph pointent vers `www.example.com`.
-3. Les variables `SMTP_*`, `CONTACT_FROM` et `CONTACT_TO`. Sans elles, le formulaire répond qu'il est indisponible.
-4. Relire la durée de conservation (3 ans) dans `politique-de-confidentialite.astro`.
+2. L'envoi des emails : `CONTACT_FROM`, `CONTACT_TO` et `RESEND_API_KEY` (ou `SMTP_*`). Sans cela, le formulaire répond qu'il est indisponible.
+3. Relire la durée de conservation (3 ans) dans `politique-de-confidentialite.astro`.
 
 ## Variables d'environnement
 
 Elles sont décrites dans `.env.example`. Les variables `PUBLIC_*` sont lues **pendant le build** : reconstruisez le site après une modification. Les autres sont lues au démarrage.
 
-`TRUST_PROXY` doit valoir le nombre exact de proxys placés devant l'application : la limite d'envois par adresse IP en dépend.
+## Déployer sur Railway
 
-## Déployer
+L'adresse officielle est `https://www.cedrichiheglo.com` (définie dans `server/site-url.mjs`).
 
-```bash
-docker build --build-arg PUBLIC_SITE_URL=https://votre-domaine.fr -t mon-site .
-docker run -p 3000:3000 --env-file .env mon-site
-```
+1. Railway : **New Project**, **Deploy from GitHub repo**, `mon-site`. Le `Dockerfile` est détecté.
+2. **Variables** : `CONTACT_FROM`, `CONTACT_TO`, `RESEND_API_KEY`. Railway fournit `PORT`.
+3. **Settings** : healthcheck path `/healthz`, région européenne si elle est proposée.
+4. **Settings > Networking** : générez un domaine Railway pour un premier contrôle, puis ajoutez le domaine personnalisé `www.cedrichiheglo.com`.
+5. IONOS, DNS du domaine : créez le CNAME `www` **et** l'enregistrement TXT de vérification donnés par Railway. Sans le TXT, le domaine répond 404. Ne touchez pas aux enregistrements MX.
+6. IONOS : redirigez `cedrichiheglo.com` vers `https://www.cedrichiheglo.com` en 301. La racine ne peut pas recevoir de CNAME chez IONOS. Autre solution : confier les DNS à Cloudflare, puis ajouter aussi la racine dans Railway ; le serveur fera la redirection.
 
-Le HTTPS est à terminer par votre proxy ou votre hébergeur. Un hébergement purement statique servirait les pages, mais pas le formulaire ni les 301.
+Le SMTP sortant est bloqué par Railway hors offre Pro : utilisez l'API Resend, après y avoir vérifié le domaine expéditeur.
+
+Ailleurs : `docker build -t mon-site .` puis `docker run -p 3000:3000 --env-file .env mon-site`, avec le HTTPS géré par votre proxy et `TRUST_PROXY` égal au nombre exact de proxys. Un hébergement purement statique ne ferait fonctionner ni le formulaire ni les 301.
 
 Après la mise en ligne : ajoutez la propriété dans Google Search Console (`PUBLIC_GSC_VERIFICATION` pour la balise), puis soumettez `/sitemap-index.xml`.
 
