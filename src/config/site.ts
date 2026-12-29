@@ -20,12 +20,12 @@ export const site = {
 
   legal: {
     status: '', // À COMPLÉTER : ex. « Entrepreneur individuel »
-    siret: '', // À COMPLÉTER
+    siret: '882 727 555 00014',
     address: '', // À COMPLÉTER : adresse professionnelle ou de domiciliation
     vat: '', // À COMPLÉTER : n° de TVA, ou mention « TVA non applicable, art. 293 B du CGI »
     hostName: 'Railway',
     hostAddress: '', // À COMPLÉTER : adresse et téléphone de Railway, voir ses conditions d'utilisation
-    emailProvider: '', // À COMPLÉTER : prestataire (Resend, IONOS…) qui achemine les demandes
+    emailProvider: 'Resend',
   },
 } as const;
 
