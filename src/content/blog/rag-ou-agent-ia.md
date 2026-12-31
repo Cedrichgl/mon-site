@@ -1,10 +1,12 @@
 ---
-title: "RAG ou agent IA : lequel choisir pour votre entreprise ?"
-seoTitle: "RAG ou agent IA : différences et critères de choix"
-description: "Un assistant RAG répond à partir de vos documents, un agent IA exécute des étapes. Comment les distinguer, choisir le bon, ou les combiner utilement."
+title: 'RAG ou agent IA : lequel choisir pour votre entreprise ?'
+draft: true
 category: ia-en-entreprise
 publishedAt: 2026-12-31
-draft: true
+description: Un assistant RAG répond à partir de vos documents, un agent IA exécute des étapes. Comment les distinguer, choisir le bon, ou les combiner utilement.
+seoTitle: 'RAG ou agent IA : différences et critères de choix'
+cover: ../../assets/blog/2-reseau-neurones-grok.webp
+coverAlt: Agent IA
 service: application-ia
 ---
 
