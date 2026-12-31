@@ -1,0 +1,7 @@
+{
+  "name": "Data Engineering",
+  "order": 5,
+  "seoTitle": "Data Engineering : pipelines, dbt, Airbyte et Snowflake",
+  "description": "Ingestion, transformation, tests et entrepôts de données : articles pratiques sur Airbyte, dbt, Snowflake et la fiabilité des Data Pipelines.",
+  "intro": "Collecter, transformer et fiabiliser les données, avec des outils comme Airbyte, dbt et Snowflake."
+}

@@ -1,6 +1,8 @@
 ---
+import page from '@/data/pages/backend-python.json';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import Flow from '@/components/Flow.astro';
 import ProjectGrid from '@/components/ProjectGrid.astro';
 import Faq from '@/components/Faq.astro';
@@ -9,13 +11,7 @@ import { seo } from '@/config/seo';
 import { faqSchema, serviceSchema } from '@/lib/schema';
 
 const path = routes.backend;
-const faq = [
-  { q: 'Pourquoi FastAPI plutôt que Django ?', a: 'FastAPI convient bien aux API, aux échanges en continu et aux applications IA. Il produit une documentation interactive à partir du code. Django reste un très bon choix pour une application web avec administration intégrée. La décision dépend du projet et de l’équipe qui le maintiendra.' },
-  { q: 'Développez-vous aussi l’interface ?', a: 'Oui, lorsque le projet le demande. Mes applications disposent d’une interface React. Pour une identité graphique poussée, je peux travailler avec votre designer ou votre équipe front-end.' },
-  { q: 'Où l’application peut-elle être hébergée ?', a: 'Chez l’hébergeur de votre choix, puisqu’elle est livrée dans des conteneurs Docker : serveur privé, plateforme gérée ou cloud. J’ai déployé des projets sur un serveur privé avec Kubernetes léger.' },
-  { q: 'Pouvez-vous connecter deux logiciels que nous utilisons déjà ?', a: 'Oui, si chacun propose une API ou un export exploitable. C’est souvent le projet le plus court et celui dont le bénéfice se voit le plus vite.' },
-  { q: 'Comment garantissez-vous la qualité du code ?', a: 'Par des tests automatisés lancés à chaque modification, une structure de projet lisible, des migrations de base versionnées et une documentation. Le code de SaaS Ready est public si vous souhaitez en juger.' },
-];
+const { faq } = page;
 ---
 <Base path={path} schema={[serviceSchema('Développement backend Python', seo[path].description, path), faqSchema(faq)]}
   contact={{ title: 'Parlons de votre application', text: 'Précisez ce que l’application doit faire, qui l’utilisera et les logiciels auxquels elle doit se connecter.', service: 'backend' }}>
@@ -24,7 +20,7 @@ const faq = [
       { label: 'Pourquoi un backend sur mesure', href: '#pourquoi' }, { label: 'Ce que je développe', href: '#prestations' }, { label: 'Architecture', href: '#architecture' }, { label: 'Tests et déploiement', href: '#deploiement' },
       { label: 'Intégration de l’IA', href: '#ia' }, { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
     ]}>
-    <p>Le backend est la partie que vos utilisateurs ne voient pas et dont ils dépendent : règles de gestion, comptes, données, connexions entre logiciels. Je le développe en Python, avec FastAPI et PostgreSQL.</p>
+    <Paragraphs text={page.intro} />
   </PageHero>
 
   <section class="section" id="pourquoi">

@@ -1,4 +1,5 @@
 ---
+import page from '@/data/pages/accueil.json';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import CitationDemo from '@/components/CitationDemo.astro';
@@ -15,10 +16,7 @@ import portrait from '@/assets/cedric-hiheglo.jpg';
     <div class="wrap hero__grid">
       <div>
         <h1>Data & IA Engineer freelance à Paris – Cédric HIHEGLO</h1>
-        <p class="lead">
-          Vos données sont éparpillées, vos documents difficiles à exploiter, vos équipes occupées à recopier et à chercher.
-          Je construis les pipelines, les assistants et les agents IA qui règlent ces problèmes, de l’idée à la mise en production.
-        </p>
+        <p class="lead">{page.intro}</p>
         <div class="actions">
           <a class="btn" href="#contact" data-track="cta" data-track-label="Accueil, introduction">Discutons de votre projet</a>
           <a class="btn btn--ghost" href="#expertises" data-track="cta" data-track-label="Découvrir mes expertises">Découvrir mes expertises</a>
@@ -109,18 +107,7 @@ import portrait from '@/assets/cedric-hiheglo.jpg';
     <div class="wrap">
       <div class="section__head"><h2>Pourquoi travailler avec moi ?</h2></div>
       <div class="points points--3">
-        <div>
-          <h3>Je pars de votre métier</h3>
-          <p>J’ai passé plusieurs années en marketing et en SEO avant de développer. Je sais lire un objectif commercial, une contrainte d’équipe ou un budget, et les traduire en choix techniques.</p>
-        </div>
-        <div>
-          <h3>Je dimensionne au juste besoin</h3>
-          <p>Un script planifié suffit parfois là où l’on imagine un agent IA. Je propose l’architecture la plus simple qui répond au problème, et j’explique ce qu’elle permettra d’ajouter.</p>
-        </div>
-        <div>
-          <h3>Je livre des applications qui tournent</h3>
-          <p>Interface, API, base de données, tests, déploiement : je prends en charge l’ensemble. Vous obtenez un outil utilisable et son code, pas une maquette.</p>
-        </div>
+        {page.reasons.map((r) => <div><h3>{r.title}</h3><p>{r.text}</p></div>)}
       </div>
     </div>
   </section>
@@ -130,11 +117,7 @@ import portrait from '@/assets/cedric-hiheglo.jpg';
       <Image src={portrait} alt="Portrait de Cédric HIHEGLO" width={400} height={400} quality={80} />
       <div>
         <h2>Du référencement naturel à l’ingénierie des données</h2>
-        <p>
-          Je m’appelle Cédric. J’ai commencé par le marketing digital et le SEO, un métier où l’on apprend à structurer l’information
-          et à comprendre ce que les gens cherchent vraiment. Un Master en Data Sciences plus tard, j’applique la même logique aux
-          données et aux documents des entreprises.
-        </p>
+        <p>{page.about}</p>
         <p><a href={routes.about}>Lire mon parcours</a></p>
       </div>
     </div>

@@ -1,0 +1,46 @@
+{
+  "seoTitle": "À propos de Cédric HIHEGLO : du SEO à la Data et à l’IA",
+  "seoDescription": "Marketing digital, plusieurs années de SEO, puis un Master en Data Sciences : le parcours qui m’a mené à construire des applications Data et IA.",
+  "intro": "J’ai appris à structurer l’information pour les moteurs de recherche avant de le faire pour des bases de données et des modèles d’IA. Ce détour par le marketing explique beaucoup de ma façon de travailler.",
+  "work": [
+    {
+      "when": "Depuis septembre 2025",
+      "what": "Data Engineer indépendant, Clevermind",
+      "text": "Conception et développement du backend d’une plateforme de cooptation, dont la première version est en production."
+    },
+    {
+      "when": "Depuis février 2024",
+      "what": "Freelance SEO",
+      "text": "Accompagnement en référencement naturel, en parallèle de ma spécialisation en Data et en IA."
+    },
+    {
+      "when": "Mai 2022 à décembre 2023",
+      "what": "Consultant SEO, Eskimoz",
+      "text": "Conseil en référencement naturel au sein d’une agence spécialisée."
+    },
+    {
+      "when": "Mars 2021 à avril 2022",
+      "what": "Traffic Manager, La Compagnie Digitale",
+      "text": "Acquisition de trafic en ligne."
+    },
+    {
+      "when": "Novembre 2019 à août 2020",
+      "what": "Chargé d’acquisition digitale, ATLAND",
+      "text": "Alternance : audit SEO et création de contenu."
+    }
+  ],
+  "school": [
+    {
+      "what": "Master Data Sciences",
+      "where": "HETIC"
+    },
+    {
+      "what": "Data Analytics",
+      "where": "Université Paris 1 Panthéon-Sorbonne"
+    },
+    {
+      "what": "Marketing digital et expérience client",
+      "where": "ISCOM Lyon"
+    }
+  ]
+}

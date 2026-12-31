@@ -1,5 +1,5 @@
 ---
 /** Affiche la valeur, ou un emplacement bien visible si elle n'est pas encore renseignée. */
-const { value, label } = Astro.props as { value: string; label: string };
+const { value, label } = Astro.props as { value?: string; label: string };
 ---
 {value ? value : <span class="todo">[À compléter : {label}]</span>}

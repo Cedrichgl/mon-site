@@ -1,8 +1,11 @@
 ---
 import { mainNav, routes } from '@/config/site';
+import { getArticles } from '@/lib/blog';
 const { path, contactHref } = Astro.props as { path: string; contactHref: string };
 const current = (href: string) => (path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'true' : undefined);
-const flat = mainNav.flatMap((item): { label: string; href: string }[] =>
+// Le blog entre au menu avec son premier article.
+const nav: { label: string; href?: string; children?: { label: string; note: string; href: string }[] }[] = (await getArticles()).length ? [...mainNav.slice(0, -1), { label: 'Blog', href: routes.blog }, ...mainNav.slice(-1)] : mainNav;
+const flat = nav.flatMap((item): { label: string; href: string }[] =>
   item.children ? item.children : [{ label: item.label, href: item.href! }],
 );
 ---
@@ -12,7 +15,7 @@ const flat = mainNav.flatMap((item): { label: string; href: string }[] =>
 
     <nav class="desktop" aria-label="Navigation principale">
       <ul class="menu">
-        {mainNav.map((item) =>
+        {nav.map((item) =>
           item.children ? (
             <li>
               <details class="sub" data-submenu>
@@ -95,7 +98,7 @@ const flat = mainNav.flatMap((item): { label: string; href: string }[] =>
   .mobile__list a { display: block; padding: 0.85rem 0; font-size: 1.1875rem; font-weight: 600; color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--line); }
   .mobile__list a[aria-current] { box-shadow: inset 4px 0 var(--rose); padding-left: 1rem; }
 
-  @media (max-width: 68rem) {
+  @media (max-width: 74rem) {
     .desktop { display: none; }
     .mobile { display: block; }
   }

@@ -1,5 +1,11 @@
+import data from '@/data/reglages.json';
+
+/** L'administration n'enregistre pas les champs vides : chacun peut donc manquer. */
+type LegalKey = 'status' | 'siret' | 'address' | 'vat' | 'hostName' | 'hostAddress' | 'emailProvider';
+const reglages = data as { github: string; email?: string; linkedin?: string; demos: typeof data.demos; legal: Partial<Record<LegalKey, string>> };
+
 /**
- * Identité du site. Tout ce qui est marqué « À COMPLÉTER » attend une information de Cédric.
+ * Identité du site. Les coordonnées et mentions légales se modifient dans /admin (src/data/reglages.json).
  * Une valeur vide n'est jamais affichée sur les pages commerciales ;
  * sur les pages légales, elle apparaît comme un emplacement à compléter.
  */
@@ -9,24 +15,11 @@ export const site = {
   city: 'Paris',
   locale: 'fr_FR',
 
-  github: 'https://github.com/Cedrichgl',
-  linkedin: '', // À COMPLÉTER : adresse du profil LinkedIn
-  email: 'cedrichiheglo@gmail.com',
-
-  demos: {
-    ragprod: 'https://ragprod.srv1369915.hstgr.cloud/',
-    ragprodVideo: 'https://www.youtube.com/watch?v=BP9khiuS_ng',
-  },
-
-  legal: {
-    status: 'Entrepreneur individuel (EI), micro-entreprise',
-    siret: '882 727 555 00014',
-    address: 'Île-de-France, France', // La loi demande une adresse complète (domicile ou domiciliation)
-    vat: 'TVA non applicable, art. 293 B du CGI',
-    hostName: 'Railway Corporation',
-    hostAddress: '548 Market St Suite 68956, San Francisco, CA 94104, États-Unis. Téléphone : +1 (415) 707-7675',
-    emailProvider: 'Resend',
-  },
+  github: reglages.github,
+  linkedin: reglages.linkedin ?? '',
+  email: reglages.email ?? '',
+  demos: reglages.demos,
+  legal: reglages.legal,
 } as const;
 
 export const routes = {
@@ -38,6 +31,7 @@ export const routes = {
   rag: '/assistant-ia-rag/',
   backend: '/developpement-backend-python/',
   projects: '/projets/',
+  blog: '/blog/',
   about: '/a-propos/',
   contact: '/contact/',
   legal: '/mentions-legales/',

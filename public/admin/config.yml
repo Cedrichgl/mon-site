@@ -1,0 +1,798 @@
+# Interface d’administration (/admin), propulsée par Sveltia CMS. Documentation : https://sveltiacms.app/docs
+# Chaque champ correspond au schéma de src/content.config.ts ou à un fichier de src/data/ : les garder alignés.
+backend:
+  name: github
+  repo: Cedrichgl/mon-site
+  branch: main
+  commit_messages:
+    create: "Ajouter {{collection}} : {{slug}}"
+    update: "Modifier {{collection}} : {{slug}}"
+    delete: "Supprimer {{collection}} : {{slug}}"
+    uploadMedia: Ajouter l’image {{path}}
+    deleteMedia: Supprimer l’image {{path}}
+  auth_methods:
+    - token
+site_url: https://www.cedrichiheglo.com
+display_url: https://www.cedrichiheglo.com
+logo:
+  src: /favicon.svg
+media_folder: public/images
+public_folder: /images
+media_libraries:
+  default:
+    config:
+      max_file_size: 8000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+output:
+  omit_empty_optional_fields: true
+collections:
+  - name: blog
+    label: Articles du blog
+    label_singular: article
+    icon: article
+    folder: src/content/blog
+    create: true
+    slug: "{{title}}"
+    extension: md
+    format: yaml-frontmatter
+    summary: "{{title}}"
+    preview_path: blog/{{slug}}/
+    sortable_fields:
+      fields:
+        - publishedAt
+        - title
+      default:
+        field: publishedAt
+        direction: descending
+    view_filters:
+      - label: Brouillons
+        field: draft
+        pattern: true
+      - label: Publiés
+        field: draft
+        pattern: false
+    view_groups:
+      - label: Thématique
+        field: category
+    fields:
+      - name: title
+        label: Titre
+        widget: string
+        hint: Titre visible en haut de l’article. Il sert aussi à créer l’adresse de la page.
+      - name: draft
+        label: Brouillon
+        widget: boolean
+        default: true
+        required: false
+        hint: "Activé : l’article n’est pas en ligne. Désactivez puis enregistrez pour publier."
+      - name: category
+        label: Thématique
+        widget: relation
+        collection: thematiques
+        search_fields:
+          - name
+        value_field: "{{slug}}"
+        display_fields:
+          - name
+      - name: publishedAt
+        label: Date de publication
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: "{{now}}"
+      - name: updatedAt
+        label: Date de mise à jour
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        hint: À remplir seulement après une vraie révision du contenu.
+      - name: description
+        label: Résumé
+        widget: text
+        minlength: 110
+        maxlength: 165
+        hint: Entre 110 et 165 caractères. Affiché sous le titre, dans la liste des articles et dans Google.
+      - name: seoTitle
+        label: Titre dans Google
+        widget: string
+        maxlength: 70
+        required: false
+        hint: "Facultatif, 70 caractères au maximum. Vide : le titre de l’article est utilisé."
+      - name: cover
+        label: Image principale
+        widget: image
+        required: false
+      - name: coverAlt
+        label: Description de l’image
+        widget: string
+        required: false
+        hint: "À remplir si vous ajoutez une image : ce qu’elle montre, pour les personnes malvoyantes et Google."
+      - name: service
+        label: Prestation mise en avant
+        widget: select
+        options:
+          - label: Application IA sur mesure
+            value: application-ia
+          - label: Agent IA et automatisation
+            value: agent-ia
+          - label: Assistant documentaire (RAG)
+            value: assistant-rag
+          - label: Data Engineering
+            value: data-pipeline
+          - label: Backend Python et API
+            value: backend
+        required: false
+        hint: Encart affiché à la fin de l’article.
+      - name: body
+        label: Contenu
+        widget: richtext
+        buttons:
+          - bold
+          - italic
+          - link
+          - heading-two
+          - heading-three
+          - quote
+          - bulleted-list
+          - numbered-list
+          - code
+        hint: Utilisez « Titre 2 » pour les parties et « Titre 3 » pour les sous-parties. Le sommaire est créé automatiquement.
+        editor_components:
+          - image
+          - code-block
+    media_folder: /src/assets/blog
+    public_folder: ../../assets/blog
+  - name: thematiques
+    label: Thématiques du blog
+    label_singular: thématique
+    icon: category
+    folder: src/content/categories
+    create: true
+    delete: false
+    slug: "{{name}}"
+    extension: json
+    format: json
+    summary: "{{name}}"
+    preview_path: blog/categorie/{{slug}}/
+    sortable_fields:
+      fields:
+        - order
+        - name
+      default:
+        field: order
+        direction: ascending
+    description: Une thématique apparaît sur le site dès qu’elle contient un article publié.
+    fields:
+      - name: name
+        label: Nom
+        widget: string
+      - name: order
+        label: Ordre d’affichage
+        widget: number
+        value_type: int
+        default: 10
+      - name: seoTitle
+        label: Titre dans Google
+        widget: string
+        maxlength: 70
+      - name: description
+        label: Description dans Google
+        widget: text
+        minlength: 110
+        maxlength: 165
+      - name: intro
+        label: Introduction de la page
+        widget: text
+  - name: projets
+    label: Projets
+    label_singular: projet
+    icon: work
+    folder: src/content/projets
+    media_folder: /src/assets/projets
+    public_folder: ../../assets/projets
+    create: true
+    delete: false
+    slug: "{{name}}"
+    extension: md
+    format: yaml-frontmatter
+    summary: "{{name}}"
+    preview_path: projets/{{slug}}/
+    sortable_fields:
+      fields:
+        - order
+        - name
+      default:
+        field: order
+        direction: ascending
+    fields:
+      - name: name
+        label: Nom du projet
+        widget: string
+      - name: headline
+        label: Titre de l’étude de cas
+        widget: string
+      - name: seoTitle
+        label: Titre dans Google
+        widget: string
+        maxlength: 70
+      - name: seoDescription
+        label: Description dans Google
+        widget: text
+        minlength: 110
+        maxlength: 165
+      - name: order
+        label: Ordre d’affichage
+        widget: number
+        value_type: int
+        min: 1
+      - name: categories
+        label: Catégories
+        widget: select
+        multiple: true
+        min: 1
+        options:
+          - label: Intelligence artificielle
+            value: ia
+          - label: Data Engineering
+            value: data
+          - label: Backend Engineering
+            value: backend
+          - label: Automatisation
+            value: automatisation
+        hint: La première est la catégorie principale.
+      - name: problem
+        label: Le problème
+        widget: text
+      - name: summary
+        label: Résumé de la solution
+        widget: text
+      - name: features
+        label: Fonctionnalités
+        widget: list
+        field:
+          name: item
+          label: Fonctionnalité
+          widget: string
+      - name: tech
+        label: Technologies
+        widget: list
+        field:
+          name: item
+          label: Technologie
+          widget: string
+      - name: cover
+        label: Image principale
+        widget: image
+      - name: coverAlt
+        label: Description de l’image
+        widget: string
+      - name: gallery
+        label: Captures
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{caption}}"
+        fields:
+          - name: src
+            label: Image
+            widget: image
+          - name: alt
+            label: Description de l’image
+            widget: string
+          - name: caption
+            label: Légende
+            widget: string
+      - name: demo
+        label: Lien de la démo
+        widget: string
+        type: url
+        required: false
+      - name: demoNote
+        label: Précision sur la démo
+        widget: text
+        required: false
+      - name: video
+        label: Lien de la vidéo
+        widget: string
+        type: url
+        required: false
+      - name: github
+        label: Lien GitHub
+        widget: string
+        type: url
+        required: false
+      - name: flow
+        label: Étapes de l’architecture
+        widget: list
+        collapsed: true
+        summary: "{{title}}"
+        fields:
+          - name: title
+            label: Étape
+            widget: string
+          - name: detail
+            label: Détail
+            widget: string
+      - name: architecture
+        label: Architecture technique
+        widget: text
+      - name: validated
+        label: Ce qui est validé
+        widget: list
+        field:
+          name: item
+          label: Élément vérifiable
+          widget: string
+      - name: lessons
+        label: Enseignements
+        widget: list
+        collapsed: true
+        summary: "{{title}}"
+        fields:
+          - name: title
+            label: Titre
+            widget: string
+          - name: text
+            label: Texte
+            widget: text
+      - name: service
+        label: Prestation associée
+        widget: object
+        fields:
+          - name: href
+            label: Page
+            widget: string
+          - name: label
+            label: Texte du lien
+            widget: string
+          - name: value
+            label: Prestation du formulaire
+            widget: select
+            options:
+              - label: Application IA sur mesure
+                value: application-ia
+              - label: Agent IA et automatisation
+                value: agent-ia
+              - label: Assistant documentaire (RAG)
+                value: assistant-rag
+              - label: Data Engineering
+                value: data-pipeline
+              - label: Backend Python et API
+                value: backend
+      - name: related
+        label: Projets à lire ensuite
+        widget: relation
+        collection: projets
+        multiple: true
+        max: 2
+        search_fields:
+          - name
+        value_field: "{{slug}}"
+        display_fields:
+          - name
+        required: false
+      - name: body
+        label: Présentation
+        widget: richtext
+        buttons:
+          - bold
+          - italic
+          - link
+          - heading-two
+          - heading-three
+          - bulleted-list
+          - numbered-list
+        hint: "Gardez les titres « Problématique initiale » et « Solution développée » : le sommaire y renvoie."
+        editor_components: []
+  - name: pages
+    label: Textes des pages
+    icon: description
+    files:
+      - name: accueil
+        label: Accueil
+        file: src/data/pages/accueil.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+          - name: reasons
+            label: Pourquoi travailler avec moi ?
+            widget: list
+            min: 3
+            max: 3
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - name: title
+                label: Titre
+                widget: string
+              - name: text
+                label: Texte
+                widget: text
+          - name: about
+            label: Présentation personnelle
+            widget: text
+      - name: data-ia
+        label: Data IA Engineer freelance
+        file: src/data/pages/data-ia.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: data-engineer
+        label: Data Engineer à Paris
+        file: src/data/pages/data-engineer.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: freelance-ia
+        label: Freelance IA à Paris
+        file: src/data/pages/freelance-ia.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: agents-ia
+        label: Développement d’agents IA
+        file: src/data/pages/agents-ia.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: assistant-rag
+        label: Assistant IA RAG
+        file: src/data/pages/assistant-rag.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: backend-python
+        label: Backend Python
+        file: src/data/pages/backend-python.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            label_singular: Question
+            collapsed: true
+            summary: "{{q}}"
+            fields:
+              - name: q
+                label: Question
+                widget: string
+              - name: a
+                label: Réponse
+                widget: text
+      - name: projets
+        label: Page Projets
+        file: src/data/pages/projets.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+      - name: a-propos
+        label: À propos et parcours
+        file: src/data/pages/a-propos.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+          - name: work
+            label: Expériences
+            widget: list
+            label_singular: Expérience
+            collapsed: true
+            summary: "{{what}}"
+            fields:
+              - name: when
+                label: Période
+                widget: string
+              - name: what
+                label: Poste et entreprise
+                widget: string
+              - name: text
+                label: Description
+                widget: text
+          - name: school
+            label: Formations
+            widget: list
+            label_singular: Formation
+            collapsed: true
+            summary: "{{what}}"
+            fields:
+              - name: what
+                label: Formation
+                widget: string
+              - name: where
+                label: Établissement
+                widget: string
+      - name: contact
+        label: Contact
+        file: src/data/pages/contact.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+      - name: blog
+        label: Page Blog
+        file: src/data/pages/blog.json
+        fields:
+          - name: seoTitle
+            label: Titre dans Google
+            widget: string
+            maxlength: 70
+            hint: 70 caractères au maximum. Placez le mot-clé au début.
+          - name: seoDescription
+            label: Description dans Google
+            widget: text
+            minlength: 110
+            maxlength: 165
+            hint: Entre 110 et 165 caractères.
+          - name: intro
+            label: Introduction
+            widget: text
+            hint: Texte simple. Laissez une ligne vide pour créer un nouveau paragraphe.
+  - name: reglages
+    label: Réglages
+    icon: settings
+    files:
+      - name: reglages
+        label: Coordonnées et mentions légales
+        file: src/data/reglages.json
+        fields:
+          - name: email
+            label: Email affiché
+            widget: string
+            type: email
+            required: false
+          - name: linkedin
+            label: Profil LinkedIn
+            widget: string
+            type: url
+            required: false
+          - name: github
+            label: Profil GitHub
+            widget: string
+            type: url
+          - name: demos
+            label: Démonstration RAG
+            widget: object
+            fields:
+              - name: ragprod
+                label: Lien de la démo
+                widget: string
+                type: url
+              - name: ragprodVideo
+                label: Lien de la vidéo
+                widget: string
+                type: url
+          - name: legal
+            label: Mentions légales
+            widget: object
+            fields:
+              - name: status
+                label: Statut juridique
+                widget: string
+                required: false
+              - name: siret
+                label: SIRET
+                widget: string
+                required: false
+              - name: address
+                label: Adresse professionnelle
+                widget: string
+                required: false
+              - name: vat
+                label: TVA
+                widget: string
+                required: false
+              - name: hostName
+                label: Hébergeur
+                widget: string
+                required: false
+              - name: hostAddress
+                label: Adresse et téléphone de l’hébergeur
+                widget: string
+                required: false
+              - name: emailProvider
+                label: Prestataire d’emails
+                widget: string
+                required: false

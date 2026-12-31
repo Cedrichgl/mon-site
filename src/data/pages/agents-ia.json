@@ -1,0 +1,27 @@
+{
+  "seoTitle": "Développement d’agents IA pour automatiser vos processus métier",
+  "seoDescription": "Agent IA ou simple chatbot ? Cas d’usage, garde-fous, intégration à vos outils et étapes de développement, avec deux applications concrètes à l’appui.",
+  "intro": "Un agent IA prend en charge les étapes répétitives d’un travail : collecter, lire, trier, préparer. Vos équipes interviennent au moment qui demande une décision.",
+  "faq": [
+    {
+      "q": "Un agent IA peut-il agir sans validation humaine ?",
+      "a": "Techniquement oui, mais ce n’est pas toujours souhaitable. Je réserve l’autonomie aux actions réversibles et sans conséquence importante. Un envoi à un client, un paiement ou une suppression passent par une validation."
+    },
+    {
+      "q": "Quelle différence avec un outil d’automatisation classique ?",
+      "a": "Un outil classique applique une règle fixe : si ceci, alors cela. Un agent sait traiter une information non structurée, comme un email ou un article, et choisir l’étape suivante. Lorsque la règle est simple, l’automatisation classique reste plus fiable et moins chère."
+    },
+    {
+      "q": "Avec quels outils un agent peut-il communiquer ?",
+      "a": "Avec tout logiciel qui propose une API ou une base accessible : CRM, messagerie, agenda, ERP, stockage de documents. En l’absence d’API, des échanges de fichiers sont parfois possibles."
+    },
+    {
+      "q": "Que se passe-t-il si le modèle est indisponible ?",
+      "a": "L’agent doit le prévoir : nouvelle tentative, modèle de secours, ou mise en attente du travail. C’est le comportement de mon agent de veille, qui reprend au passage suivant les contenus non analysés."
+    },
+    {
+      "q": "Comment maîtriser le coût d’un agent ?",
+      "a": "En limitant le nombre d’étapes, en utilisant un modèle léger pour les tâches simples et en suivant la consommation de chaque exécution."
+    }
+  ]
+}

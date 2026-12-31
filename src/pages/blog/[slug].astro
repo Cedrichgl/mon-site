@@ -1,0 +1,62 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ArticleList from '@/components/ArticleList.astro';
+import { routes } from '@/config/site';
+import { prestations } from '@/data/prestations';
+import { articlePath, formatDate, getArticles, getThematiques, readingTime, thematiquePath, type Article } from '@/lib/blog';
+import { articleSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+const { article } = Astro.props as { article: Article };
+const { data } = article;
+const { Content, headings } = await render(article);
+const path = articlePath(article.id);
+const theme = (await getThematiques()).find((t) => t.id === data.category);
+const parents = [{ label: 'Blog', href: routes.blog }, ...(theme ? [{ label: theme.data.name, href: thematiquePath(theme.id) }] : [])];
+const toc = headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text, href: `#${h.slug}` }));
+const others = (await getArticles()).filter((a) => a.id !== article.id);
+const related = [...others.filter((a) => a.data.category === data.category), ...others.filter((a) => a.data.category !== data.category)].slice(0, 3);
+const service = data.service && prestations[data.service];
+const og = data.cover && (await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 }));
+---
+<Base path={path} parents={parents} ogType="article" ogImage={og?.src}
+  meta={{ title: data.seoTitle ?? data.title, description: data.description, crumb: data.title }}
+  schema={[articleSchema({ title: data.title, description: data.description, path, published: data.publishedAt, updated: data.updatedAt, image: og?.src, section: theme?.data.name })]}
+  contact={{ service: service?.value }}>
+  <PageHero title={data.title} crumb={data.title} parents={parents} toc={toc.length > 2 ? toc : []} actions={false}>
+    <p>{data.description}</p>
+    <p class="meta">
+      <time datetime={data.publishedAt.toISOString().slice(0, 10)}>{formatDate(data.publishedAt)}</time>
+      {data.updatedAt && <span>Mis à jour le <time datetime={data.updatedAt.toISOString().slice(0, 10)}>{formatDate(data.updatedAt)}</time></span>}
+      <span>{readingTime(article.body)} min de lecture</span>
+    </p>
+  </PageHero>
+  <div class="wrap section">
+    <article class="prose">
+      {data.cover && <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[480, 800, 1376]} sizes="(min-width: 48rem) 688px, 92vw" quality={80} loading="eager" />}
+      <Content />
+      {service && <aside class="offer"><p><strong>{service.text}</strong></p><p><a href={service.href}>{service.label}</a></p></aside>}
+    </article>
+  </div>
+  {related.length > 0 && <section class="section on-mist"><div class="wrap">
+    <div class="section__head"><h2>À lire ensuite</h2></div>
+    <ArticleList articles={related} level="h3" />
+  </div></section>}
+</Base>
+<style>
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: 1rem; }
+  .prose :global(img) { border-radius: 8px; margin-bottom: 2rem; }
+  .prose :global(blockquote) { margin-inline: 0; padding-left: 1.25rem; border-left: 4px solid var(--rose); color: var(--slate-ink); }
+  .prose :global(pre) { padding: 1.25rem; border-radius: 8px; overflow-x: auto; font-size: 0.9375rem; line-height: 1.55; }
+  .prose :global(:not(pre) > code) { padding: 0.1em 0.35em; background: var(--mist); border-radius: 4px; font-size: 0.92em; }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
+  .prose :global(:is(th, td)) { padding: 0.7rem 1.25rem 0.7rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(th) { color: var(--blue); border-bottom: 3px solid var(--blue); }
+  .offer { margin-top: 3rem; padding: 1.5rem 1.75rem; background: var(--rose-pale); border-radius: 8px; }
+  .offer p + p { margin-top: 0.35rem; }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
+import ArticleList from '@/components/ArticleList.astro';
+import BlogNav from '@/components/BlogNav.astro';
+import { routes } from '@/config/site';
+import { getArticles, getThematiques, thematiquePath, type Thematique } from '@/lib/blog';
+import { blogSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  return (await getThematiques()).map((thematique) => ({ params: { categorie: thematique.id }, props: { thematique } }));
+}
+const { id, data } = (Astro.props as { thematique: Thematique }).thematique;
+const path = thematiquePath(id);
+const parents = [{ label: 'Blog', href: routes.blog }];
+const articles = (await getArticles()).filter((a) => a.data.category === id);
+---
+<Base path={path} meta={{ title: data.seoTitle, description: data.description, crumb: data.name }} parents={parents} schema={[blogSchema(data.seoTitle, data.description, path)]}>
+  <PageHero title={data.name} crumb={data.name} parents={parents} actions={false}><Paragraphs text={data.intro} /></PageHero>
+  <div class="wrap section">
+    <BlogNav current={id} />
+    <ArticleList articles={articles} showCategory={false} />
+  </div>
+</Base>

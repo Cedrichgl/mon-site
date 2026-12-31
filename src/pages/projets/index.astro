@@ -1,7 +1,9 @@
 ---
+import page from '@/data/pages/projets.json';
 import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import { categories } from '@/content.config';
 import { routes } from '@/config/site';
@@ -22,8 +24,7 @@ const list = { '@type': 'CollectionPage', name: seo[routes.projects].title, url:
 ---
 <Base path={routes.projects} schema={[list]} contact={{ title: 'Un projet similaire en tête ?', text: 'Dites-moi lequel de ces projets se rapproche de votre besoin et ce qui serait différent chez vous.' }}>
   <PageHero title="Projets Data, IA et backend" crumb="Projets" toc={groups.map((g) => ({ label: g.title, href: `#${g.key}` }))}>
-    <p>Voici les applications et les pipelines que j’ai conçus. Ce sont des projets personnels : j’y décris ce qui fonctionne, sans client imaginaire ni résultat commercial inventé.</p>
-    <p>Les captures montrent les interfaces réelles avec des données fictives.</p>
+    <Paragraphs text={page.intro} />
   </PageHero>
   {groups.map((g, i) => (
     <section class:list={['section', { 'on-mist': i % 2 }]} id={g.key}>

@@ -1,0 +1,5 @@
+---
+/** Texte simple venant de /admin : une ligne vide sépare deux paragraphes. */
+const { text } = Astro.props as { text: string };
+---
+{text.split(/\n\s*\n/).map((paragraph) => <p>{paragraph.trim()}</p>)}

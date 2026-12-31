@@ -1,7 +1,9 @@
 ---
+import page from '@/data/pages/assistant-rag.json';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import Lanes from '@/components/Lanes.astro';
 import Faq from '@/components/Faq.astro';
 import { routes, site } from '@/config/site';
@@ -11,14 +13,7 @@ import shot from '@/assets/projets/ragprod-conversation.webp';
 
 const path = routes.rag;
 const study = '/projets/assistant-documentaire-rag/';
-const faq = [
-  { q: 'Quels documents peut-on interroger ?', a: 'Ma démonstration accepte les PDF, les documents Word, les fichiers texte et les pages web. D’autres sources, comme un espace de stockage partagé ou une base interne, peuvent être ajoutées dans un développement sur mesure. Les documents scannés demandent une étape de reconnaissance de texte.' },
-  { q: 'L’assistant peut-il inventer une réponse ?', a: 'Le risque diminue nettement lorsque la réponse doit s’appuyer sur des passages retrouvés, mais il ne disparaît pas. C’est pourquoi les sources sont affichées et consultables. Pour une décision importante, la vérification reste nécessaire.' },
-  { q: 'Un cabinet soumis au secret professionnel peut-il utiliser un assistant RAG ?', a: 'La question se tranche au cas par cas, selon l’architecture et vos obligations. Un hébergement dédié avec un modèle ouvert évite de transmettre les textes à un fournisseur de modèle. Je décris précisément les flux de données pour que vous puissiez vous prononcer, au besoin avec votre ordre ou votre conseil.' },
-  { q: 'Comment les droits d’accès sont-ils respectés ?', a: 'Le filtre s’applique au moment de la recherche : un utilisateur n’obtient que des passages issus de documents auxquels il a droit. Le modèle ne voit jamais les autres.' },
-  { q: 'Que se passe-t-il lorsqu’un document change ?', a: 'Il doit être indexé à nouveau, automatiquement si la source est connectée. L’ancienne version est retirée de l’index pour éviter les réponses périmées.' },
-  { q: 'Faut-il entraîner un modèle sur nos documents ?', a: 'Non. Avec le RAG, le modèle n’est pas modifié : il lit les passages utiles au moment de la question. Un document peut donc être ajouté ou retiré à tout moment.' },
-];
+const { faq } = page;
 ---
 <Base path={path} schema={[serviceSchema('Développement d’assistants IA RAG', seo[path].description, path), faqSchema(faq)]}
   contact={{ title: 'Parlons de vos documents', text: 'Indiquez le type de documents, leur volume approximatif et leur niveau de confidentialité. N’envoyez aucun document par ce formulaire.', service: 'assistant-rag' }}>
@@ -27,7 +22,7 @@ const faq = [
       { label: 'Pour qui ?', href: '#pour-qui' }, { label: 'Fonctionnement', href: '#fonctionnement' }, { label: 'Démonstration', href: '#demonstration' }, { label: 'Cas d’usage', href: '#cas-usage' },
       { label: 'Architecture et hébergement', href: '#architecture' }, { label: 'Avantages et limites', href: '#limites' }, { label: 'Questions fréquentes', href: '#faq' },
     ]}>
-    <p>Posez une question en langage courant. L’assistant retrouve les bons passages dans vos contrats, dossiers ou procédures et rédige une réponse que vous pouvez vérifier à la page près.</p>
+    <Paragraphs text={page.intro} />
     <a slot="action" class="btn btn--ghost" href={site.demos.ragprod} target="_blank" rel="noopener" data-track="demo" data-track-label="Assistant RAG, introduction">Essayer la démo<span class="sr-only"> (nouvel onglet)</span></a>
   </PageHero>
 

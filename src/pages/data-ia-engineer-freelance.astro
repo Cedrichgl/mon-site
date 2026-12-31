@@ -1,6 +1,8 @@
 ---
+import page from '@/data/pages/data-ia.json';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import ProjectGrid from '@/components/ProjectGrid.astro';
 import Stack from '@/components/Stack.astro';
 import Steps from '@/components/Steps.astro';
@@ -11,14 +13,7 @@ import { stack } from '@/data/stack';
 import { faqSchema, serviceSchema } from '@/lib/schema';
 
 const path = routes.dataIa;
-const faq = [
-  { q: 'Quand faire appel à un Data IA Engineer plutôt qu’à deux spécialistes ?', a: 'Lorsque le projet touche à la fois aux données et à l’IA, sans justifier une équipe complète. Un seul interlocuteur évite les allers-retours entre la personne qui prépare les données et celle qui les utilise. Pour un programme de grande ampleur, plusieurs profils restent nécessaires, et je vous le dirai.' },
-  { q: 'Intervenez-vous sur place ou à distance ?', a: 'Je suis basé à Paris. Je travaille à distance, avec des échanges sur place à Paris lorsque le projet le demande, par exemple pour un atelier de cadrage. J’accompagne aussi des entreprises ailleurs en France, en Belgique, au Luxembourg et en Suisse.' },
-  { q: 'Combien coûte une mission ?', a: 'Le budget dépend du périmètre, de l’état des données et du nombre d’outils à connecter. Après un premier échange, je vous remets une proposition écrite qui précise les livrables, les hypothèses et ce qui n’est pas inclus. Commencer par un prototype limité permet souvent de décider sur des faits.' },
-  { q: 'Mes données sont en désordre. Faut-il attendre avant de lancer un projet ?', a: 'Non, c’est même souvent la première partie du travail. Un état des lieux indique quelles données sont utilisables tout de suite et lesquelles demandent un nettoyage.' },
-  { q: 'Qui est propriétaire du code ?', a: 'Les conditions de cession sont fixées dans le contrat avant le début de la mission. Le code est versionné et documenté pour qu’une autre équipe puisse le reprendre.' },
-  { q: 'Pouvez-vous intervenir sur une application existante ?', a: 'Oui. Je commence par lire le code et l’infrastructure en place avant de proposer quoi que ce soit. Reprendre l’existant est généralement préférable à une réécriture.' },
-];
+const { faq } = page;
 ---
 <Base path={path} schema={[serviceSchema('Data et IA Engineering', seo[path].description, path), faqSchema(faq)]}>
   <PageHero title="Data IA Engineer freelance" crumb={seo[path].crumb}
@@ -27,8 +22,7 @@ const faq = [
       { label: 'Problèmes résolus', href: '#problemes' }, { label: 'Technologies', href: '#technologies' }, { label: 'Méthode', href: '#methode' },
       { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
     ]}>
-    <p>Un projet d’IA échoue rarement à cause du modèle. Il échoue parce que les données ne suivent pas, ou parce que rien ne relie le prototype aux outils du quotidien.</p>
-    <p>En tant que Data IA Engineer freelance, je prends en charge ces trois maillons : les données, l’intelligence artificielle et l’application qui les rend utiles.</p>
+    <Paragraphs text={page.intro} />
   </PageHero>
 
   <section class="section" id="role">

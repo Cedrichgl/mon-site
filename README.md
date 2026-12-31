@@ -62,11 +62,36 @@ Les clics sur les CTA, les démos et GitHub ainsi que les envois du formulaire s
 
 ## Modifier le contenu
 
-- **Titres SEO et descriptions** : `src/config/seo.ts`.
-- **Menu, identité, liens de démo** : `src/config/site.ts`.
-- **Ajouter un projet** : copier un fichier de `src/content/projets/` et ses images dans `src/assets/projets/`. La page, la carte et le sitemap suivent.
-- **Publier un article** : copier `src/content/ressources/_modele.md` sans le `_` et passer `draft` à `false`. La rubrique `/ressources/` n'existe pas tant qu'aucun article n'est publié ; pensez ensuite à l'ajouter au menu.
+### Depuis le navigateur : `/admin/`
+
+L'administration ([Sveltia CMS](https://sveltiacms.app/docs)) est servie par le site. Chaque enregistrement crée un commit sur `main`, puis Railway reconstruit le site en une à deux minutes. Il n'y a ni base de données ni mot de passe côté serveur.
+
+Première connexion :
+
+1. Sur GitHub : Settings, Developer settings, Personal access tokens, **Fine-grained tokens**, Generate new token.
+2. Choisir une durée, puis **Only select repositories** : `mon-site`.
+3. Permissions, Repository permissions : **Contents** sur **Read and write**. Rien d'autre.
+4. Ouvrir `/admin/`, « Se connecter avec un jeton d'accès », coller le jeton.
+
+Le jeton reste dans le navigateur. Ne pas l'utiliser sur un ordinateur partagé, et le révoquer sur GitHub en cas de doute.
+
+| Rubrique | Contenu |
+| --- | --- |
+| Articles du blog | Créer, modifier, publier (désactiver « Brouillon ») |
+| Thématiques du blog | Catégories ; une thématique s'affiche dès qu'elle contient un article publié |
+| Projets | Études de cas |
+| Textes des pages | Titres et descriptions Google, introductions, FAQ, parcours |
+| Réglages | Coordonnées, LinkedIn, mentions légales |
+
+Le blog et son lien de menu n'existent pas tant qu'aucun article n'est publié. Le dépôt étant public, un brouillon reste lisible sur GitHub.
+
+### Depuis le code
+
+- **Champs de l'administration** : `public/admin/config.yml`, à garder aligné sur `src/content.config.ts` et les fichiers de `src/data/`.
+- **Corps des pages de service** : `src/pages/*.astro`.
+- **Technologies** : `src/data/stack.ts`. **Prestations du formulaire** : `src/data/services.ts`.
 - **Changer une URL** : ajouter l'ancienne dans `server/redirects.mjs`.
+- **Mise à jour de l'administration** : ses scripts et polices sont copiés de `node_modules` vers `public/admin/cms/` (voir `astro.config.mjs`). Les versions sont fixées ; la construction s'arrête avec un message si une nouvelle version n'est plus compatible.
 
 ## Répartition des mots-clés
 

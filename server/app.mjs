@@ -18,6 +18,24 @@ const CSP = [
   "object-src 'none'",
 ].join('; ');
 
+/** /admin est une application qui dialogue avec GitHub depuis le navigateur : elle a sa propre politique. */
+const ADMIN_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https://*.githubusercontent.com",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data: https://api.github.com https://www.githubstatus.com https://*.githubusercontent.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self' blob:",
+  "frame-src 'self' blob: https://www.youtube-nocookie.com",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join('; ');
+
 /**
  * @param {object} options
  * @param {string} options.dist        dossier généré par `npm run build`
@@ -39,6 +57,11 @@ export function createApp({ dist, send, addresses = {}, trustProxy = 0, clientIp
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     });
+    next();
+  });
+
+  app.use('/admin', (_req, res, next) => {
+    res.set({ 'Content-Security-Policy': ADMIN_CSP, 'X-Robots-Tag': 'noindex' });
     next();
   });
 

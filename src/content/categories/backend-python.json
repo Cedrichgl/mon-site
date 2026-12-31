@@ -1,0 +1,7 @@
+{
+  "name": "Backend Python",
+  "order": 6,
+  "seoTitle": "Backend Python : FastAPI, PostgreSQL et architecture d’API",
+  "description": "FastAPI, PostgreSQL, authentification, tests et déploiement : articles sur la construction d’API et d’applications métier fiables en Python.",
+  "intro": "Construire des API et des applications métier qui durent, avec FastAPI et PostgreSQL."
+}

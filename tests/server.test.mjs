@@ -17,6 +17,8 @@ let server, base, dist, sent, behaviour;
 before(async () => {
   dist = mkdtempSync(join(tmpdir(), 'site-'));
   mkdirSync(join(dist, 'projets'));
+  mkdirSync(join(dist, 'admin'));
+  writeFileSync(join(dist, 'admin', 'index.html'), 'admin');
   writeFileSync(join(dist, 'index.html'), 'accueil');
   writeFileSync(join(dist, 'projets', 'index.html'), 'projets');
   writeFileSync(join(dist, '404.html'), 'introuvable');
@@ -161,4 +163,13 @@ test('Resend reçoit la demande, et un refus remonte en erreur', async () => {
   await assert.rejects(createSender(env, async () => new Response('', { status: 403 }))(mail), { code: 'RESEND_403' });
   assert.equal(createSender({ ...env, CONTACT_TO: '' }), null);
   assert.equal(createSender({ ...env, RESEND_API_KEY: '' }), null);
+});
+
+test('l’administration peut joindre GitHub, les autres pages non', async () => {
+  const admin = await fetch(`${base}/admin/`);
+  assert.equal(admin.status, 200);
+  assert.match(admin.headers.get('content-security-policy'), /connect-src[^;]*https:\/\/api\.github\.com/);
+  assert.match(admin.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.equal(admin.headers.get('x-robots-tag'), 'noindex');
+  assert.doesNotMatch((await fetch(`${base}/`)).headers.get('content-security-policy'), /github/);
 });

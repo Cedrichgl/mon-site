@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { prestationKeys } from './data/prestations';
 
 export const categories = {
   ia: 'Intelligence artificielle',
@@ -8,6 +9,9 @@ export const categories = {
   backend: 'Backend Engineering',
   automatisation: 'Automatisation',
 } as const;
+
+/** Un champ laissé vide dans /admin arrive sous forme de texte vide ou de null. */
+const vide = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === '' || value === null ? undefined : value), schema.optional());
 
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
@@ -28,10 +32,10 @@ const projets = defineCollection({
       cover: image(),
       coverAlt: z.string(),
       gallery: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).default([]),
-      demo: z.url().optional(),
-      demoNote: z.string().optional(),
-      video: z.url().optional(),
-      github: z.url().optional(),
+      demo: vide(z.url()),
+      demoNote: vide(z.string()),
+      video: vide(z.url()),
+      github: vide(z.url()),
       /** Schéma d'architecture affiché dans la section 6. */
       flow: z.array(z.object({ title: z.string(), detail: z.string() })),
       architecture: z.string(),
@@ -43,19 +47,36 @@ const projets = defineCollection({
     }),
 });
 
-/** Rubrique Ressources : aucune page n'est générée tant qu'aucun article n'est publié. */
-const ressources = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/ressources' }),
+/** Thématiques du blog. Leur page n'existe que si elles contiennent un article publié. */
+const thematiques = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/categories' }),
   schema: z.object({
-    title: z.string(),
+    name: z.string(),
     seoTitle: z.string(),
     description: z.string(),
-    publishedAt: z.coerce.date(),
-    updatedAt: z.coerce.date().optional(),
-    draft: z.boolean().default(false),
-    /** Page de prestation vers laquelle l'article renvoie. */
-    service: z.object({ href: z.string(), label: z.string() }).optional(),
+    intro: z.string(),
+    order: z.number().default(99),
   }),
 });
 
-export const collections = { projets, ressources };
+/** Articles du blog : le nom du fichier est l'URL. */
+const blog = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      seoTitle: vide(z.string()),
+      description: z.string(),
+      category: z.string(),
+      publishedAt: z.coerce.date(),
+      updatedAt: vide(z.coerce.date()),
+      /** Un brouillon n'est jamais mis en ligne. */
+      draft: z.boolean().default(true),
+      cover: vide(image()),
+      coverAlt: vide(z.string()),
+      /** Prestation mise en avant à la fin de l'article, clé de src/data/prestations.ts. */
+      service: vide(z.enum(prestationKeys)),
+    }),
+});
+
+export const collections = { projets, thematiques, blog };

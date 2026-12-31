@@ -1,0 +1,24 @@
+---
+/** Accueil du blog. Sans article publié, aucune page n'est générée : ni page vide, ni lien, ni entrée de sitemap. */
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
+import ArticleList from '@/components/ArticleList.astro';
+import BlogNav from '@/components/BlogNav.astro';
+import { routes } from '@/config/site';
+import page from '@/data/pages/blog.json';
+import { getArticles } from '@/lib/blog';
+import { blogSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  return (await getArticles()).length ? [{ params: { index: undefined } }] : [];
+}
+const articles = await getArticles();
+---
+<Base path={routes.blog} schema={[blogSchema(page.seoTitle, page.seoDescription, routes.blog)]}>
+  <PageHero title="Blog Data et IA" crumb="Blog" actions={false}><Paragraphs text={page.intro} /></PageHero>
+  <div class="wrap section">
+    <BlogNav />
+    <ArticleList articles={articles} />
+  </div>
+</Base>

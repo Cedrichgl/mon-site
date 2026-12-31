@@ -1,6 +1,8 @@
 ---
+import page from '@/data/pages/data-engineer.json';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import PipelineDiagram from '@/components/PipelineDiagram.astro';
 import ProjectGrid from '@/components/ProjectGrid.astro';
 import Faq from '@/components/Faq.astro';
@@ -9,14 +11,7 @@ import { seo } from '@/config/seo';
 import { faqSchema, serviceSchema } from '@/lib/schema';
 
 const path = routes.dataEngineer;
-const faq = [
-  { q: 'Quelle différence entre un Data Engineer et un Data Analyst ?', a: 'Le Data Engineer construit et maintient la chaîne qui rend les données disponibles et fiables. Le Data Analyst les interprète pour répondre à des questions métier. Si vos analystes passent leur temps à nettoyer des fichiers, c’est généralement le premier rôle qui manque.' },
-  { q: 'Faut-il forcément Snowflake pour centraliser ses données ?', a: 'Non. PostgreSQL convient à de nombreuses PME et coûte peu à exploiter. Un entrepôt comme Snowflake devient intéressant lorsque les volumes, le nombre d’utilisateurs ou la variété des traitements augmentent. Le choix se fait sur vos volumes réels.' },
-  { q: 'ETL ou ELT, que choisir ?', a: 'Avec l’ELT, les données brutes sont chargées dans l’entrepôt puis transformées sur place, par exemple avec dbt. On garde ainsi l’original et l’on peut recalculer. L’ETL, qui transforme avant de charger, reste utile lorsque certaines données ne doivent pas être stockées telles quelles, notamment des données personnelles.' },
-  { q: 'Quand PySpark est-il utile ?', a: 'Lorsque les données ne tiennent plus dans la mémoire d’une seule machine ou que les traitements deviennent trop longs. En dessous de ce seuil, SQL ou pandas sont plus simples et moins coûteux.' },
-  { q: 'Pouvez-vous reprendre un pipeline existant ?', a: 'Oui. Je commence par documenter ce qui tourne, repérer les points de fragilité et ajouter des tests avant de modifier le traitement.' },
-  { q: 'Comment se passe une mission à Paris ?', a: 'Je suis basé à Paris et je travaille à distance ou sur place selon les besoins du projet. La mission peut porter sur un pipeline précis ou s’intégrer à votre équipe data sur une durée définie.' },
-];
+const { faq } = page;
 ---
 <Base path={path} schema={[serviceSchema('Data Engineering', seo[path].description, path), faqSchema(faq)]}
   contact={{ title: 'Parlons de vos données', text: 'Indiquez vos principales sources, ce que vous cherchez à obtenir et ce qui se fait encore à la main.', service: 'data-pipeline' }}>
@@ -25,7 +20,7 @@ const faq = [
       { label: 'Le rôle du Data Engineer', href: '#role' }, { label: 'Prestations', href: '#prestations' }, { label: 'Architecture d’un pipeline', href: '#architecture' },
       { label: 'Technologies', href: '#technologies' }, { label: 'Bénéfices', href: '#benefices' }, { label: 'Réalisations', href: '#realisations' }, { label: 'Questions fréquentes', href: '#faq' },
     ]}>
-    <p>Je construis des Data Pipelines qui amènent vos données au bon endroit, dans le bon format et à l’heure prévue. Airbyte, dbt, Snowflake, Python : une chaîne moderne, testée et documentée.</p>
+    <Paragraphs text={page.intro} />
   </PageHero>
 
   <section class="section" id="role">

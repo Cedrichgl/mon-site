@@ -1,0 +1,31 @@
+{
+  "seoTitle": "Freelance IA Paris : agents IA et applications sur mesure",
+  "seoDescription": "Applications IA, agents et assistants documentaires développés sur mesure à Paris. Découvrez les applications déjà en ligne et l’approche IA privée.",
+  "intro": "Je développe des applications d’intelligence artificielle qui accomplissent une tâche précise dans votre entreprise : retrouver, trier, résumer, rédiger, extraire.\n\nCertaines sont en ligne. Vous pouvez les examiner avant de me contacter.",
+  "faq": [
+    {
+      "q": "Par quel projet IA commencer ?",
+      "a": "Par une tâche fréquente, dont le résultat se vérifie facilement et dont l’erreur a peu de conséquences. Retrouver une information, trier des demandes ou préparer un brouillon sont de bons points de départ."
+    },
+    {
+      "q": "Pourquoi ne pas utiliser simplement ChatGPT ?",
+      "a": "Pour un usage individuel et ponctuel, c’est souvent suffisant. Un développement se justifie lorsque l’outil doit accéder à vos données, respecter des droits d’accès, s’intégrer à vos logiciels ou produire un résultat toujours au même format."
+    },
+    {
+      "q": "Nos données serviront-elles à entraîner un modèle ?",
+      "a": "Cela dépend du fournisseur et de l’offre choisie, et doit être vérifié dans ses conditions avant le projet. Avec un modèle ouvert hébergé sur une infrastructure dédiée, les données ne sont pas transmises à un fournisseur de modèle."
+    },
+    {
+      "q": "Une IA peut-elle se tromper ?",
+      "a": "Oui, et l’application doit être conçue en conséquence : sources affichées, format contrôlé, validation humaine pour les décisions sensibles, et jeu de questions de référence pour suivre la qualité."
+    },
+    {
+      "q": "Quel est le coût d’utilisation après la mise en ligne ?",
+      "a": "Avec un modèle accessible par API, il varie selon le nombre et la longueur des demandes. Avec un modèle hébergé en privé, il correspond surtout au serveur. J’estime ces coûts dès la conception."
+    },
+    {
+      "q": "Combien de temps faut-il pour développer une application IA ?",
+      "a": "Cela dépend du nombre de sources à connecter et du niveau d’exigence. Je propose généralement de commencer par un prototype au périmètre réduit, pour vérifier l’utilité avant d’investir davantage."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+---
+import { routes } from '@/config/site';
+import { getThematiques, thematiquePath } from '@/lib/blog';
+const { current = '' } = Astro.props as { current?: string };
+const items = [{ id: '', name: 'Tous les articles', href: routes.blog }, ...(await getThematiques()).map((t) => ({ id: t.id, name: t.data.name, href: thematiquePath(t.id) }))];
+---
+<nav aria-label="Thématiques du blog">
+  <ul class="themes">{items.map((i) => <li><a href={i.href} aria-current={i.id === current ? 'page' : undefined}>{i.name}</a></li>)}</ul>
+</nav>
+<style>
+  .themes { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-bottom: 2.5rem; }
+  a { display: block; padding-block: 0.4rem; color: var(--slate-ink); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
+  a:hover, a[aria-current] { color: var(--blue); border-color: var(--rose); }
+</style>

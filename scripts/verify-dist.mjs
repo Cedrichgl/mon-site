@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
-const files = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
+const files = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin'));
 const errors = [];
 const seen = { title: new Map(), description: new Map(), h1: new Map() };
 const pages = new Map();

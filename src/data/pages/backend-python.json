@@ -1,0 +1,27 @@
+{
+  "seoTitle": "Développement backend Python : API FastAPI et PostgreSQL",
+  "seoDescription": "API REST, authentification, base PostgreSQL, tests et déploiement Docker : le backend Python qui fait tourner vos applications métier et vos outils IA.",
+  "intro": "Le backend est la partie que vos utilisateurs ne voient pas et dont ils dépendent : règles de gestion, comptes, données, connexions entre logiciels. Je le développe en Python, avec FastAPI et PostgreSQL.",
+  "faq": [
+    {
+      "q": "Pourquoi FastAPI plutôt que Django ?",
+      "a": "FastAPI convient bien aux API, aux échanges en continu et aux applications IA. Il produit une documentation interactive à partir du code. Django reste un très bon choix pour une application web avec administration intégrée. La décision dépend du projet et de l’équipe qui le maintiendra."
+    },
+    {
+      "q": "Développez-vous aussi l’interface ?",
+      "a": "Oui, lorsque le projet le demande. Mes applications disposent d’une interface React. Pour une identité graphique poussée, je peux travailler avec votre designer ou votre équipe front-end."
+    },
+    {
+      "q": "Où l’application peut-elle être hébergée ?",
+      "a": "Chez l’hébergeur de votre choix, puisqu’elle est livrée dans des conteneurs Docker : serveur privé, plateforme gérée ou cloud. J’ai déployé des projets sur un serveur privé avec Kubernetes léger."
+    },
+    {
+      "q": "Pouvez-vous connecter deux logiciels que nous utilisons déjà ?",
+      "a": "Oui, si chacun propose une API ou un export exploitable. C’est souvent le projet le plus court et celui dont le bénéfice se voit le plus vite."
+    },
+    {
+      "q": "Comment garantissez-vous la qualité du code ?",
+      "a": "Par des tests automatisés lancés à chaque modification, une structure de projet lisible, des migrations de base versionnées et une documentation. Le code de SaaS Ready est public si vous souhaitez en juger."
+    }
+  ]
+}

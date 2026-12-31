@@ -1,0 +1,31 @@
+{
+  "seoTitle": "Assistant IA RAG : interrogez vos documents, sources à l’appui",
+  "seoDescription": "Un assistant qui répond à partir de vos contrats, dossiers et procédures en citant la page exacte. Fonctionnement, limites, hébergement privé et démo.",
+  "intro": "Posez une question en langage courant. L’assistant retrouve les bons passages dans vos contrats, dossiers ou procédures et rédige une réponse que vous pouvez vérifier à la page près.",
+  "faq": [
+    {
+      "q": "Quels documents peut-on interroger ?",
+      "a": "Ma démonstration accepte les PDF, les documents Word, les fichiers texte et les pages web. D’autres sources, comme un espace de stockage partagé ou une base interne, peuvent être ajoutées dans un développement sur mesure. Les documents scannés demandent une étape de reconnaissance de texte."
+    },
+    {
+      "q": "L’assistant peut-il inventer une réponse ?",
+      "a": "Le risque diminue nettement lorsque la réponse doit s’appuyer sur des passages retrouvés, mais il ne disparaît pas. C’est pourquoi les sources sont affichées et consultables. Pour une décision importante, la vérification reste nécessaire."
+    },
+    {
+      "q": "Un cabinet soumis au secret professionnel peut-il utiliser un assistant RAG ?",
+      "a": "La question se tranche au cas par cas, selon l’architecture et vos obligations. Un hébergement dédié avec un modèle ouvert évite de transmettre les textes à un fournisseur de modèle. Je décris précisément les flux de données pour que vous puissiez vous prononcer, au besoin avec votre ordre ou votre conseil."
+    },
+    {
+      "q": "Comment les droits d’accès sont-ils respectés ?",
+      "a": "Le filtre s’applique au moment de la recherche : un utilisateur n’obtient que des passages issus de documents auxquels il a droit. Le modèle ne voit jamais les autres."
+    },
+    {
+      "q": "Que se passe-t-il lorsqu’un document change ?",
+      "a": "Il doit être indexé à nouveau, automatiquement si la source est connectée. L’ancienne version est retirée de l’index pour éviter les réponses périmées."
+    },
+    {
+      "q": "Faut-il entraîner un modèle sur nos documents ?",
+      "a": "Non. Avec le RAG, le modèle n’est pas modifié : il lit les passages utiles au moment de la question. Un document peut donc être ajouté ou retiré à tout moment."
+    }
+  ]
+}

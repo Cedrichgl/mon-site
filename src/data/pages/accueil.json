@@ -1,0 +1,20 @@
+{
+  "seoTitle": "Cédric HIHEGLO – Data & IA Engineer freelance à Paris",
+  "seoDescription": "Je conçois des pipelines de données, des assistants documentaires et des agents IA pour les PME et les cabinets. Projets et démo à consulter en ligne.",
+  "intro": "Vos données sont éparpillées, vos documents difficiles à exploiter, vos équipes occupées à recopier et à chercher. Je construis les pipelines, les assistants et les agents IA qui règlent ces problèmes, de l’idée à la mise en production.",
+  "reasons": [
+    {
+      "title": "Je pars de votre métier",
+      "text": "J’ai passé plusieurs années en marketing et en SEO avant de développer. Je sais lire un objectif commercial, une contrainte d’équipe ou un budget, et les traduire en choix techniques."
+    },
+    {
+      "title": "Je dimensionne au juste besoin",
+      "text": "Un script planifié suffit parfois là où l’on imagine un agent IA. Je propose l’architecture la plus simple qui répond au problème, et j’explique ce qu’elle permettra d’ajouter."
+    },
+    {
+      "title": "Je livre des applications qui tournent",
+      "text": "Interface, API, base de données, tests, déploiement : je prends en charge l’ensemble. Vous obtenez un outil utilisable et son code, pas une maquette."
+    }
+  ],
+  "about": "Je m’appelle Cédric. J’ai commencé par le marketing digital et le SEO, un métier où l’on apprend à structurer l’information et à comprendre ce que les gens cherchent vraiment. Un Master en Data Sciences plus tard, j’applique la même logique aux données et aux documents des entreprises."
+}

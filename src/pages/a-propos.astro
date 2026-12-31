@@ -1,7 +1,9 @@
 ---
+import page from '@/data/pages/a-propos.json';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import PageHero from '@/components/PageHero.astro';
+import Paragraphs from '@/components/Paragraphs.astro';
 import { routes } from '@/config/site';
 import { seo } from '@/config/seo';
 import { personId, personSchema } from '@/lib/schema';
@@ -9,17 +11,10 @@ import portrait from '@/assets/cedric-hiheglo.jpg';
 
 const path = routes.about;
 const url = new URL(path, Astro.site).href;
-const work = [
-  { when: 'Depuis septembre 2025', what: 'Data Engineer indépendant, Clevermind', text: 'Conception et développement du backend d’une plateforme de cooptation, dont la première version est en production.' },
-  { when: 'Depuis février 2024', what: 'Freelance SEO', text: 'Accompagnement en référencement naturel, en parallèle de ma spécialisation en Data et en IA.' },
-  { when: 'Mai 2022 à décembre 2023', what: 'Consultant SEO, Eskimoz', text: 'Conseil en référencement naturel au sein d’une agence spécialisée.' },
-  { when: 'Mars 2021 à avril 2022', what: 'Traffic Manager, La Compagnie Digitale', text: 'Acquisition de trafic en ligne.' },
-  { when: 'Novembre 2019 à août 2020', what: 'Chargé d’acquisition digitale, ATLAND', text: 'Alternance : audit SEO et création de contenu.' },
-];
 ---
 <Base path={path} ogType="profile" schema={[{ '@type': 'ProfilePage', url, name: seo[path].title, mainEntity: { '@id': personId } }, personSchema()]}>
   <PageHero title="À propos de Cédric HIHEGLO" crumb={seo[path].crumb}>
-    <p>J’ai appris à structurer l’information pour les moteurs de recherche avant de le faire pour des bases de données et des modèles d’IA. Ce détour par le marketing explique beaucoup de ma façon de travailler.</p>
+    <Paragraphs text={page.intro} />
     <a slot="action" class="btn btn--ghost" href={routes.projects}>Voir mes projets</a>
   </PageHero>
 
@@ -47,13 +42,11 @@ const work = [
       <div>
         <h3 class="sub">Expérience</h3>
         <ol class="time">
-          {work.map((w) => <li><p class="when">{w.when}</p><div><h4>{w.what}</h4><p>{w.text}</p></div></li>)}
+          {page.work.map((w) => <li><p class="when">{w.when}</p><div><h4>{w.what}</h4><p>{w.text}</p></div></li>)}
         </ol>
         <h3 class="sub">Formation</h3>
         <ul class="school">
-          <li><strong>Master Data Sciences</strong>, HETIC</li>
-          <li><strong>Data Analytics</strong>, Université Paris 1 Panthéon-Sorbonne</li>
-          <li><strong>Marketing digital et expérience client</strong>, ISCOM Lyon</li>
+          {page.school.map((e) => <li><strong>{e.what}</strong>, {e.where}</li>)}
         </ul>
       </div>
     </div>

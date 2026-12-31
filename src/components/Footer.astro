@@ -1,9 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
+import { getArticles } from '@/lib/blog';
 import { site, routes } from '@/config/site';
 const { contactHref } = Astro.props as { contactHref: string };
 const projects = (await getCollection('projets')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
-const hasArticles = (await getCollection('ressources', ({ data }) => !data.draft)).length > 0;
+const hasArticles = (await getArticles()).length > 0;
 const hasConsent = Boolean(import.meta.env.PUBLIC_GA4_ID);
 ---
 <footer class="footer">
@@ -36,7 +37,7 @@ const hasConsent = Boolean(import.meta.env.PUBLIC_GA4_ID);
         <h2>Informations</h2>
         <ul class="links">
           <li><a href={routes.about}>À propos</a></li>
-          {hasArticles && <li><a href="/ressources/">Ressources</a></li>}
+          {hasArticles && <li><a href={routes.blog}>Blog</a></li>}
           <li><a href={routes.contact}>Contact</a></li>
           <li><a href={site.github} rel="me noopener">GitHub</a></li>
           {site.linkedin && <li><a href={site.linkedin} rel="me noopener">LinkedIn</a></li>}

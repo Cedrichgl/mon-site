@@ -69,3 +69,25 @@ export const projectSchema = (p: { name: string; headline: string; description: 
   creator: { '@type': 'Person', '@id': personId, name: site.name, url: abs(routes.home) },
   ...(p.github ? { isBasedOn: p.github } : {}),
 });
+
+export const blogSchema = (name: string, description: string, path: string) => ({
+  '@type': 'CollectionPage',
+  name,
+  description,
+  url: abs(path),
+  inLanguage: 'fr-FR',
+});
+
+export const articleSchema = (a: { title: string; description: string; path: string; published: Date; updated?: Date; image?: string; section?: string }) => ({
+  '@type': 'BlogPosting',
+  headline: a.title,
+  description: a.description,
+  url: abs(a.path),
+  mainEntityOfPage: abs(a.path),
+  datePublished: a.published.toISOString(),
+  dateModified: (a.updated ?? a.published).toISOString(),
+  image: abs(a.image ?? '/og.png'),
+  inLanguage: 'fr-FR',
+  author: { '@type': 'Person', '@id': personId, name: site.name, url: abs(routes.about) },
+  ...(a.section ? { articleSection: a.section } : {}),
+});
